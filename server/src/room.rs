@@ -178,6 +178,8 @@ struct Player {
     state: Option<State>,
     fresh: bool,
     score: Score,
+    /// was in this very race before its connection was lost
+    back: bool,
     ping: u16,
     /// caught by a blast or blown up at
     down: Option<u32>,
@@ -208,6 +210,7 @@ impl Player {
             state: None,
             fresh: false,
             score: Score::default(),
+            back: false,
             ping: 0,
             down: None,
             b_state: b(30.0),
@@ -546,7 +549,7 @@ impl Room {
         if first {
             self.dirty = true;
             // don't leave the second pilot waiting for a lone one to finish
-            if self.mode == 0 && self.phase == P_RUNNING && alone && p.old.is_none() && self.first_finish.is_none() {
+            if self.mode == 0 && self.phase == P_RUNNING && alone && p.old.is_none() && !p.back && self.first_finish.is_none() {
                 self.new_round(now);
             }
         }
@@ -681,11 +684,11 @@ impl World {
                 r.mini_open(now);
             }
         }
-        let score = seat.filter(|s| s.round == r.round && s.epoch == r.epoch).map_or(Score::default(), |s| s.score);
+        let score = seat.filter(|s| s.round == r.round && s.epoch == r.epoch).map(|s| s.score);
         let name = r.unique_name(id, name);
         out.send(&S2C::Welcome { version: VERSION, id, mode: r.mode, now });
         let fight = dogfight::Fight::new(now, dogfight::known(arms[0]));
-        let me = Player { score, caps, arms, fight, ..Player::new(key, name, craft, out.clone(), now) };
+        let me = Player { score: score.unwrap_or_default(), back: score.is_some(), caps, arms, fight, ..Player::new(key, name, craft, out.clone(), now) };
         r.all(&Room::player_msg(id, &me));
         r.players.insert(id, me);
         for (&id, p) in &r.players {
@@ -952,6 +955,23 @@ mod tests {
     }
 
     #[test]
+    fn a_short_connection_loss_does_not_restart_the_race() {
+        let mut s = Sim::new(0);
+        let (a, b) = (s.join(1), s.join(2));
+        s.pose(&a, [0.0; 3], 0);
+        s.pose(&b, [0.0; 3], 0);
+        s.run(8000);
+        s.gate(&a, 1, 5);
+        s.gate(&b, 1, 5);
+        let now = s.now;
+        s.w.leave(0, a.id, &a.out, now);
+        s.run(3000);
+        let a2 = s.join(1);
+        s.pose(&a2, [0.0; 3], 0);
+        assert_eq!((s.room().phase, s.room().round), (P_RUNNING, 1));
+        assert!(s.order().contains(&(a.id, 1, 0)));
+    }
+
     fn a_liar_about_the_course_neither_wins_nor_blocks() {
         let mut s = Sim::new(0);
         let (a, b, c) = (s.join(1), s.join(2), s.join(3));
