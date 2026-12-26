@@ -1658,7 +1658,12 @@ impl Edit {
         if one {
             let i = self.sel[0];
             let mut o = self.map.objects[i];
-            if self.traits(&mut o, x, &mut y, w) {
+            let turned = self.traits(&mut o, x, &mut y, w);
+            let full = turned && too_much(&self.map, i, &o);
+            if full {
+                self.say("THE BUDGET IS USED UP: DELETE SOMETHING TO KEEP THE MAP FAST", RED);
+            }
+            if turned && !full {
                 self.map.objects[i] = o;
                 self.map.tidy();
                 let sel = self.sel.clone();
@@ -2090,6 +2095,13 @@ impl Edit {
     }
 }
 
+/// Would the map cost more than it may if object `i` became `o`? A smaller one
+/// is always welcome.
+fn too_much(m: &Map, i: usize, o: &Obj) -> bool {
+    let (was, new) = (world::cost(&m.objects[i]), world::cost(o));
+    new > was && world::triangles(m) - was + new > MAX_TRIS
+}
+
 const FOV: f32 = 62.0 * PI / 180.0;
 
 /// Pictures of the catalogue: so many in a row, and the size of one.
@@ -2112,6 +2124,27 @@ mod tests {
 
     fn flat(_: f32, _: f32) -> f32 {
         0.0
+    /// A map above the limit cannot be opened again, so none may grow there.
+    #[test]
+    fn nothing_grows_beyond_the_budget() {
+        let mut m = Map::new(0, Default::default());
+        let one = kit::KINDS.iter().find(|k| k.name == "BARE BUILDING").unwrap();
+        let (small, big) = (kit::fresh(one.id), Obj { size: one.max, n: one.count.2, ..kit::fresh(one.id) });
+        m.objects = vec![small; 6];
+        for i in 0..6 {
+            if !too_much(&m, i, &big) {
+                m.objects[i] = big;
+            }
+        }
+        assert!(world::triangles(&m) <= MAX_TRIS && m.objects[0] == big && m.objects[5] == small);
+        assert!(super::super::pack::read(&super::super::pack::write(&m, false)).is_ok());
+        // over it already (an older map): it may still shrink
+        m.objects = vec![big; 6];
+        assert!(!too_much(&m, 0, &small));
+        // without the check
+        assert!(super::super::pack::read(&super::super::pack::write(&m, false)).is_err());
+    }
+
     }
 
     fn gate(x: i32, z: i32) -> Spot {
