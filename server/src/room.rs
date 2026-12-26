@@ -515,7 +515,8 @@ impl Room {
     }
 
     fn on_state(&mut self, id: u16, mut s: State, now: u32) {
-        let alone = self.racers().filter(|p| p.state.is_some()).count() == 1;
+        // (nobody, if the last one left while this one was loading)
+        let alone = self.racers().filter(|p| p.state.is_some()).count() <= 1;
         if self.bot_leaps(id, &s) {
             return;
         }
@@ -970,6 +971,21 @@ mod tests {
         s.pose(&a2, [0.0; 3], 0);
         assert_eq!((s.room().phase, s.room().round), (P_RUNNING, 1));
         assert!(s.order().contains(&(a.id, 1, 0)));
+    }
+
+    #[test]
+    fn who_is_still_loading_does_not_land_in_a_race_everybody_left() {
+        let mut s = Sim::new(0);
+        let a = s.join(1);
+        s.pose(&a, [0.0; 3], 0);
+        s.run(60_000);
+        let b = s.join(2);
+        let now = s.now;
+        s.w.leave(0, a.id, &a.out, now);
+        s.run(3000);
+        s.pose(&b, [0.0; 3], 0);
+        s.run(100);
+        assert_eq!((s.room().phase, s.room().round), (P_COUNTDOWN, 2));
     }
 
     fn a_liar_about_the_course_neither_wins_nor_blocks() {
