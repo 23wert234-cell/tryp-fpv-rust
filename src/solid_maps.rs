@@ -288,6 +288,8 @@ fn the_server_knows_the_worlds_and_stops_no_free_shot() {
                 leaks += 1;
             } else if stopped {
                 wrong += 1;
+                let far = (1..(free * 5.0) as u32).map(|k| k as f32 * 0.2).find(|k| s.stops_shot(from.into(), (from + dir * *k).into())).unwrap_or(free);
+                println!("T   {m}: shot from {from} along {dir} is stopped at {}", from + dir * far);
                 worst = format!("from {from} to {} ({free} m)", from + dir * free);
             }
             // somebody well behind the wall
@@ -553,7 +555,7 @@ fn honest_pilots_never_notice_the_checks() {
     let _g = lock();
     let secs: f32 = setting("SM_SECS", "45").parse().unwrap();
     let runs: u32 = setting("SM_RUNS", "1").parse().unwrap();
-    for map in setting("SM_MAPS", "ParisSeine,Forges,FrostDam,BlockWorld,Petra").split(',') {
+    for map in setting("SM_MAPS", "ParisSeine,OldForge,FrostDam,BlockWorld,Petra").split(',') {
         for run in 0..runs {
             for fps in [60.0, 15.0, 144.0] {
                 let (tape, top) = wild(map, secs, fps, 11 + run * 1000 + fps as u32);
@@ -595,7 +597,7 @@ fn bot_fight(map: &str, secs: f32, seed: u64) -> Tape {
 fn bots_pass_the_checks_like_pilots() {
     let _g = lock();
     let secs: f32 = setting("SM_SECS", "60").parse().unwrap();
-    for map in setting("SM_MAPS", "ParisSeine,Forges,BlockWorld,Landwasser").split(',') {
+    for map in setting("SM_MAPS", "ParisSeine,OldForge,BlockWorld,Landwasser").split(',') {
         honest("bots", map, &bot_fight(map, secs, 3));
     }
     voxel::leave();

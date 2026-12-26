@@ -27,13 +27,13 @@ fn loose(world: &str) -> f32 {
     match world {
         crate::minigames::arena::DUNES | places::WADI => 1.0,
         places::PETRA => 0.8,
-        places::QUARRY | places::COVE | "IronMine" => 0.6,
-        "Forges" | places::ODER | "ChinaRace" => 0.4,
+        places::QUARRY | places::COVE | places::KILN | "IronMine" => 0.6,
+        places::FORGE | places::RIDGE | places::ODER | "ChinaRace" => 0.4,
         places::LANDWASSER | places::ALPINE => 0.3,
         // pebbles
         places::ETRETAT => 0.1,
         // concrete and asphalt
-        "CementFactory" | crate::minigames::arena::YARD | places::RUDERSDORF | places::PARIS | places::SANTA_MONICA | places::PALOS_VERDES => 0.18,
+        crate::minigames::arena::YARD | places::RUDERSDORF | places::PARIS | places::SANTA_MONICA | places::PALOS_VERDES => 0.18,
         _ => 0.5,
     }
 }

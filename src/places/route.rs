@@ -135,7 +135,11 @@ pub fn gates(places: &[Vec3], space: f32, wet: G, high: f32) -> Result<Vec<(f32,
             // a bend too narrow for a gate: straight on as far as one sees
             let next = next.or_else(|| (at + 1..p.len().min(at + 46)).filter(|k| good(*k, 7)).min_by_key(|k| k.abs_diff(wish)))
                 .or_else(|| (at + 1..p.len().min(at + 46)).filter(|k| good(*k, 3)).max_by_key(|k| (*k).min(p.len() - 1 - *k)));
-            let Some(k) = next else { return Err(format!("no gate after {from:.0} on the way to {:.0}", w[1])) };
+            let Some(k) = next else { 
+                // (what is in the way)
+                let stop = p[at..].iter().find(|q| q.y <= height(**q, wet) + 0.7 || !free(**q, 0.75));
+                return Err(format!("no gate after {from:.0} on the way to {:.0}; {} m of way, blocked at {stop:.1?}, narrow at {:.1?}", w[1], p.len(), (0..=40).map(|k| w[0].lerp(w[1], k as f32 / 40.0)).filter(|q| !free(*q, 1.3)).map(|q| (q, solid::push_out(q, 1.3))).next()));
+            };
             out.push(p[k]);
             at = k;
         }
