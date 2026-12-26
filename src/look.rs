@@ -65,6 +65,8 @@ pub struct Style {
     pub blades: bool,
     /// everything open to the sky lies under snow
     pub snow: bool,
+    /// nobody mows its meadows: straw, clumps and bare spots by turns
+    pub wild: bool,
 }
 
 /// Stone, dirt and meadows, leaf trees.
@@ -79,6 +81,7 @@ pub const YARD: Style = Style {
     dry: false,
     blades: false,
     snow: false,
+    wild: false,
 };
 /// The same with firs.
 pub const ALPS: Style = Style {
@@ -143,8 +146,14 @@ pub const SANDS: Style = Style {
 /// Works gone to ruin: brick, stone, rusty steel, cinders and weeds.
 pub const WORKS: Style = Style {
     mats: &[Mat::Concrete, Mat::Sheet, Mat::Metal, Mat::Rubber, Mat::Glass, Mat::Gravel, Mat::Rock, Mat::Props, Mat::Plants, Mat::Stone, Mat::Wood, Mat::Plank, Mat::Plaster, Mat::Brick],
-    swap: &[STUCCO],
+    plants: "plants_alp",
+    swap: &[
+        STUCCO,
+        // roofs rust in runs, moss sits where water stays
+        (Mat::Sheet, ("SOLID;RUSTY;WEAR 2.0", "sheet_c", "sheet_n", [0.42, 0.667, 0.7, 0.355, 0.8, 1.0, 1.2, 0.45])),
+    ],
     blades: true,
+    wild: true,
     ..YARD
 };
 

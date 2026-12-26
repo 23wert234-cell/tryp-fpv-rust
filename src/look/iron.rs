@@ -142,30 +142,49 @@ pub fn hall(k: &mut Kit, h: &Hall) {
             steel(k, RUST, 0.62);
             k.fine(0, |k| k.bar(v3(s * x, y, -b + 0.02), v3(s * x, y, b - 0.02), 0.08, 0.13));
         }
+        // sheets of about a metre, each fared in its own way
+        let across = 4 * h.bays;
+        let w = 2.0 * b / across as f32;
         for r in 0..rows {
-            for j in 0..h.bays {
-                let n = h.seed * 1000 + (r * 64 + j) as i32 * 2 + (s > 0.0) as i32;
-                let holes = 0.5 + 0.5 * places::noise2(j as f32 / 2.7 + h.seed as f32, r as f32 / 2.4 * s, 5.0);
-                if holes * 0.75 + 0.25 * dice(n, 1) < h.torn {
+            for j in 0..across {
+                let n = h.seed * 1000 + (r * 256 + j) as i32 * 2 + (s > 0.0) as i32;
+                let u = j as f32 * w;
+                // holes spread from where the first ones came off
+                let whole = 0.5 + 0.42 * places::noise2(u / 9.0 + h.seed as f32 * 3.1, r as f32 / 1.7 * s, 5.0) + 0.20 * places::noise2(u / 2.6, r as f32 * 1.3 * s + h.seed as f32, 6.0) + 0.16 * (dice(n, 1) - 0.5);
+                if whole < h.torn {
                     continue;
                 }
+                let edge = whole < h.torn + 0.10;
                 let x = |r: f32| (a + 0.35) * (1.0 - r / rows as f32);
-                let (x0, x1) = (x(r as f32), x(r as f32 + 1.0) - 0.06 + if r + 1 == rows { 0.09 } else { 0.0 });
-                // (each lies a little on the one below)
-                let y = |x: f32, up: f32| h.ridge - slope * x + 0.18 * l + up;
-                let (z0, z1) = (-b + j as f32 * h.bay + 0.012, -b + (j + 1) as f32 * h.bay - 0.012);
-                let sag = if dice(n, 2) < 0.12 { 0.25 * dice(n, 3) } else { 0.0 };
-                let p = [v3(s * x0, y(x0, 0.01), z0), v3(s * x0, y(x0, 0.01 - sag), z1), v3(s * x1, y(x1, 0.05), z1), v3(s * x1, y(x1, 0.05), z0)];
+                // near a hole some slid down or hang
+                let slip = if edge && dice(n, 2) < 0.45 { 0.15 + 0.75 * dice(n, 3) } else { 0.05 * dice(n, 3) };
+                let slip = if r == 0 { slip * 0.4 } else { slip };
+                let lift = if edge { 0.32 * dice(n, 7).powi(2) } else { 0.0 };
+                let (x0, x1) = (x(r as f32) + slip, x(r as f32 + 1.0) - 0.08 + slip + if r + 1 == rows { 0.10 } else { 0.0 });
+                let up = 0.005 * (j % 3) as f32 + if edge { 0.018 + 0.017 * ((r + j) % 2) as f32 } else { 0.0 };
+                let y = |x: f32, e: f32| h.ridge - slope * x + 0.18 * l + e + up;
+                let skew = if edge { 0.16 * (dice(n, 8) - 0.5) } else { 0.0 };
+                let (z0, z1) = (-b + u - 0.02, -b + u + w + 0.02);
+                let p = [v3(s * x0, y(x0, 0.01 + lift), z0 + skew), v3(s * x0, y(x0, 0.01 + lift * dice(n, 9)), z1 + skew), v3(s * x1, y(x1, 0.05), z1), v3(s * x1, y(x1, 0.05), z0)];
                 let p = if s > 0.0 { [p[1], p[0], p[3], p[2]] } else { p };
-                let glass = r + 1 == rows && dice(h.seed * 77 + j as i32 / 2, 6) < 0.45;
+                // panes along the ridge, most are blind
+                let glass = r + 1 == rows && dice(h.seed * 77 + j as i32 / 6, 6) < 0.40;
+                if glass && dice(n, 4) < 0.5 {
+                    continue;
+                }
                 if glass {
-                    // a skylight along the ridge
                     k.paint(Mat::Glass, [0.32, 0.45, 0.25]);
                 } else {
-                    k.paint(Mat::Sheet, { let old = dice(n, 5); let t = 0.62 + 0.34 * dice(n, 4); [0.40 * t, (0.31 + 0.06 * old) * t, (0.25 + 0.11 * old) * t] });
+                    let (t, old) = (0.60 + 0.42 * dice(n, 4), dice(n / 6, 5));
+                    k.paint(Mat::Sheet, [0.38 * t, (0.32 + 0.05 * old) * t, (0.28 + 0.09 * old) * t]);
                 }
-                let under = (k.mat, tone(k.col, 0.8));
-                plate(k, p, 0.035, under);
+                let under = tone(k.col, 0.75);
+                let nrm = (p[2] - p[0]).cross(p[3] - p[1]).normalize();
+                k.quad(p);
+                let q = p.map(|p| p - nrm * 0.02);
+                k.paint(k.mat, under);
+                k.quad([q[3], q[2], q[1], q[0]]);
+                k.quad([q[0], q[1], p[1], p[0]]);
             }
         }
     }
@@ -634,7 +653,7 @@ pub fn water_tower(k: &mut Kit) {
     }
 }
 
-/// House of plaster over brick, two floors, its roof and half of its upper
+/// House of field stone, two floors, its roof and half of its upper
 /// walls fell in. `a` and `b`: half its width and depth.
 pub fn ruin(k: &mut Kit, a: f32, b: f32, seed: i32) {
     let from = k.v.len();
@@ -649,8 +668,8 @@ pub fn ruin(k: &mut Kit, a: f32, b: f32, seed: i32) {
     };
     let (g, s) = (row(2.0 * a, true), row(2.0 * b, false));
     let top = |i: usize, x: f32| 2.9 + 4.6 * smooth(0.18, 0.62, super::house::decay(x + 17.0 * i as f32, seed as f32 * 3.0 + i as f32));
-    k.paint(Mat::Plaster, col);
-    super::house::walls(k, a, b, 0.5, [&g, &s, &g, &s], 0.9, -0.5, &top, Some(tone(CEMENT, 1.08)));
+    k.paint(Mat::Stone, col);
+    super::house::walls(k, a, b, 0.5, [&g, &s, &g, &s], 0.38, -0.5, &top, Some(tone(CEMENT, 1.08)));
     // what is left of the upper floor: beams, boards
     for i in 1..(2.0 * b / 1.1) as i32 {
         let q = |c: i32| dice(seed * 61 + i, c);
@@ -664,7 +683,7 @@ pub fn ruin(k: &mut Kit, a: f32, b: f32, seed: i32) {
             k.bar(v3(-a + 0.45, 3.55, z), v3(a - 0.45, 3.55, z), 0.16, 0.22);
         }
     }
-    k.weather(from, Mat::Plaster, foot, foot + 7.0);
+    k.weather(from, Mat::Stone, foot, foot + 7.0);
 }
 
 fn smooth(a: f32, b: f32, x: f32) -> f32 {
@@ -704,6 +723,80 @@ pub fn debris(k: &mut Kit, r: f32, seed: i32) {
         let l = r * (0.9 + 0.7 * q(2));
         steel(k, RUST, 0.72);
         k.bar(v3(-c * l * 0.7, 0.04, -s * l * 0.7), v3(c * l * 0.75, h * (0.9 + 0.9 * q(3)), s * l * 0.75), 0.11, 0.16);
+    }
+}
+
+/// Scrap that nobody fetched: 0 billets and rails, 1 a gear wheel and
+/// plates, 2 lengths of pipe, 3 a pot for slag on its carriage.
+pub fn scrap(k: &mut Kit, what: usize, seed: i32) {
+    let d = |c: i32| dice(seed * 57, c);
+    match what {
+        0 => {
+            for i in 0..11 {
+                let q = |c: i32| dice(seed * 91 + i, c);
+                let (row, x) = (if i < 6 { 0 } else if i < 10 { 1 } else { 2 }, i as f32);
+                let x = if i < 6 { x } else if i < 10 { x - 5.5 } else { x - 8.4 } * 0.36 - 0.9;
+                let y = 0.10 + 0.205 * row as f32;
+                let (a, l) = (0.10 * (q(1) - 0.5), 2.2 + 1.3 * q(2));
+                steel(k, tone(RUST, 0.8 + 0.4 * q(3)), 0.78);
+                k.bar(v3(x - a * l, y, -l), v3(x + a * l, y + 0.002 * i as f32, l * 0.9), 0.20, 0.20);
+            }
+        }
+        1 => {
+            steel(k, tone(RUST, 0.9), 0.75);
+            // it leans on a block
+            k.block(v3(-0.5, -0.1, -0.5), v3(0.5, 0.9, 0.4), 0.05);
+            let f = Affine3A::from_translation(v3(0.0, 1.12, 0.78)) * Affine3A::from_rotation_x(-0.28);
+            k.within(f, |k| {
+                k.lathe(v3(0.0, 0.0, -0.12), Vec3::Z, &[(1.0, 0.0), (1.22, 0.0), (1.22, 0.24), (1.0, 0.24), (1.0, 0.0)], 28);
+                k.lathe(v3(0.0, 0.0, -0.15), Vec3::Z, &[(0.0, 0.0), (0.24, 0.0), (0.24, 0.30), (0.0, 0.30)], 14);
+                for i in 0..6 {
+                    let (s, c) = (i as f32 * TAU / 6.0).sin_cos();
+                    k.bar(v3(c * 0.2, s * 0.2, 0.0), v3(c * 1.03, s * 1.03, 0.0), 0.14, 0.12);
+                }
+                k.fine(1, |k| for i in 0..32 {
+                    let (s, c) = (i as f32 * TAU / 32.0).sin_cos();
+                    k.bar(v3(c * 1.2, s * 1.2, 0.0), v3(c * 1.31, s * 1.31, 0.0), 0.11, 0.21);
+                });
+            });
+            for i in 0..3 {
+                let q = |c: i32| dice(seed * 17 + i, c);
+                steel(k, tone(RUST, 0.8 + 0.4 * q(1)), 0.8);
+                let turn = Affine3A::from_rotation_translation(Quat::from_rotation_y(q(2) * 3.0) * Quat::from_rotation_x(0.10 * (q(3) - 0.5)), v3(1.9 + 0.5 * q(4), 0.06 + 0.07 * i as f32, 0.8 * (q(5) - 0.5)));
+                k.within(turn, |k| k.block(v3(-0.9, -0.015, -0.6), v3(0.9, 0.015, 0.6), 0.004));
+            }
+        }
+        2 => {
+            for i in 0..5 {
+                let q = |c: i32| dice(seed * 23 + i, c);
+                let r = 0.16 + 0.14 * q(1);
+                let (s, c) = (0.5 * (q(2) - 0.5) + if i == 4 { 1.2 } else { 0.0 }).sin_cos();
+                let l = 0.9 + 1.1 * q(3);
+                let m = v3(i as f32 * 0.72 - 1.5, r * 0.9 + if i == 4 { 0.42 } else { 0.0 }, 0.6 * (q(4) - 0.5));
+                steel(k, tone([0.40, 0.31, 0.25], 0.8 + 0.4 * q(5)), 0.72);
+                // (hollow)
+                let o = v3(s, 0.0, c);
+                k.lathe(m - o * l, o, &[(r, 0.0), (r, 2.0 * l), (r - 0.03, 2.0 * l), (r - 0.03, 0.0), (r, 0.0)], 14);
+            }
+        }
+        _ => {
+            steel(k, RUST, 0.7);
+            for s in [-1.0f32, 1.0] {
+                k.girder(v3(-1.7, 0.75, s * 0.9), v3(1.7, 0.75, s * 0.9), 0.16, 0.26);
+                k.block(v3(-0.3, 0.86, s * 1.42 - 0.12), v3(0.3, 1.75, s * 1.42 + 0.12), 0.03);
+                k.block(v3(-0.32, 0.62, (s * 0.9).min(s * 1.54)), v3(0.32, 0.88, (s * 0.9).max(s * 1.54)), 0.03);
+                for x in [-1.1f32, 1.1] {
+                    k.lathe(v3(x, 0.40, s * 0.72), Vec3::Z * s, &[(0.0, 0.0), (0.45, 0.0), (0.45, 0.03), (0.40, 0.04), (0.40, 0.12), (0.0, 0.12)], 18);
+                }
+                k.bar(v3(s * 1.7, 0.75, -0.98), v3(s * 1.7, 0.75, 0.98), 0.16, 0.24);
+                k.tube(v3(0.0, 1.62, s * 1.1), v3(0.0, 1.62, s * 1.64), 0.12, 10);
+            }
+            for x in [-1.1f32, 1.1] {
+                k.tube(v3(x, 0.40, -0.74), v3(x, 0.40, 0.74), 0.07, 8);
+            }
+            steel(k, [0.33, 0.27, 0.24], 0.7 + 0.1 * d(1));
+            k.lathe(v3(0.0, 0.66, 0.0), Vec3::Y, &[(0.0, 0.0), (0.45, 0.04), (0.75, 0.25), (1.02, 0.9), (1.16, 1.55), (1.26, 1.56), (1.26, 1.68), (1.08, 1.68), (0.95, 1.05), (0.0, 0.95)], 26);
+        }
     }
 }
 

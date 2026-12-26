@@ -443,6 +443,39 @@ fn paint(g: &mut Ground, s: &Spec) {
             g.air[k..k + 3].copy_from_slice(&c);
         }
     }
+    if s.style.wild {
+        // the picture was taken through haze: greener, then clumps, straw and
+        // spots of earth; in ploughed fields weeds
+        let q = &*g;
+        let made = spread(&rows, |&j| (0..m).filter_map(|i| {
+            let p = vec2(q.lo.x + (i as f32 + 0.5) * c, q.lo.y + (j as f32 + 0.5) * c);
+            let much = 1.0 - (s.own)(p).map_or(0.0, |o| o.much);
+            if much <= 0.0 {
+                return None;
+            }
+            let k = (j * m + i) * 4;
+            let a = [0, 1, 2].map(|n| q.air[k + n] as f32);
+            let green = smooth(-3.0, 7.0, a[1] - (a[0] + a[2]) * 0.5);
+            let n = |s: f32, k: f32| noise2(p.x / s, p.y / s, k);
+            let (wide, mid, fine) = (n(19.0, 92.0), n(5.3, 93.0), n(1.7, 94.0));
+            // drier on what rises
+            let straw = smooth(-0.05, 0.55, 0.7 * wide + 0.5 * mid + 0.35 * fine);
+            let lush = smooth(0.05, 0.6, 0.6 * n(9.0, 95.0) + 0.5 * n(2.6, 96.0) - 0.4 * wide);
+            let earth = smooth(0.34, 0.62, 0.55 * mid + 0.55 * fine + 0.25 * n(31.0, 97.0));
+            let light = (a[0] * 0.3 + a[1] * 0.6 + a[2] * 0.1) / 100.0;
+            let of = |n: usize| {
+                let grass = mix(mix([88.0, 96.0, 64.0][n], [134.0, 124.0, 92.0][n], 0.75 * straw), [64.0, 79.0, 46.0][n], 0.7 * lush) * (0.55 + 0.45 * light);
+                let soil = mix(a[n], [104.0, 88.0, 68.0][n], 0.35);
+                let weeds = mix(soil, [92.0, 97.0, 66.0][n], 0.55 * smooth(0.0, 0.5, mid + 0.6 * fine));
+                let v = mix(weeds, mix(grass, [112.0, 94.0, 70.0][n], 0.65 * earth), green) * (1.0 + 0.10 * fine);
+                mix(a[n], v, much).clamp(0.0, 255.0) as u8
+            };
+            Some((k, [of(0), of(1), of(2)]))
+        }).collect::<Vec<_>>());
+        for (k, c) in made.into_iter().flatten() {
+            g.air[k..k + 3].copy_from_slice(&c);
+        }
+    }
     if s.style.snow {
         // a frozen lake: here the wind left snow, there bare ice
         let q = &*g;

@@ -38,12 +38,17 @@ const POND: (f32, f32) = (106.0, -76.0);
 const BINS: (f32, f32) = (78.0, 30.0);
 const HEAP: (f32, f32) = (-95.0, 40.0);
 const RAILS: f32 = -46.0;
+/// Scrap: where, which, turn.
+const SCRAP: [(f32, f32, usize, f32); 15] = [
+    (-28.0, -39.0, 0, 0.2), (-47.0, -27.5, 1, 1.1), (15.5, -8.0, 2, 0.5), (-90.0, -22.0, 0, 1.4), (47.0, -20.0, 3, 0.1), (47.5, -36.0, 3, 0.0), (68.0, -20.0, 2, 1.3), (-16.0, -40.5, 1, 2.4),
+    (13.0, -64.0, 2, 0.2), (84.0, -74.0, 0, 0.9), (110.0, -10.0, 1, 0.4), (44.0, 40.0, 0, 0.3), (-4.0, 34.0, 2, 2.0), (-66.0, -34.0, 3, 0.4), (17.0, -90.0, 0, 1.2),
+];
 /// Offices and houses of the foremen: middle, half sizes, turn.
 const RUINS: [(f32, f32, f32, f32, f32); 3] = [(-24.0, 40.0, 7.4, 4.6, 0.0), (-4.0, 69.0, 6.0, 4.0, 0.0), (18.0, 69.0, 6.0, 4.0, 0.0)];
 /// Heaps of brick and beams, and how wide.
 const DEBRIS: [(f32, f32, f32); 17] = [
     (25.0, -22.0, 1.7), (35.6, -33.0, 2.1), (24.6, -37.6, 1.2), (-90.0, -79.0, 1.9), (-71.0, -64.5, 1.6), (-47.0, -80.0, 2.2), (-28.0, -58.0, 1.7), (-17.0, -74.0, 1.4), (33.0, -80.0, 1.8), (54.0, -64.0, 1.5),
-    (68.0, -78.0, 1.3), (-42.0, -4.0, 1.8), (-18.5, 6.0, 1.3), (83.0, -31.0, 1.3), (16.0, 52.0, 1.7), (-14.0, 26.0, 2.0), (52.0, -44.0 + 4.0, 1.1),
+    (72.6, -80.4, 1.3), (-42.0, -4.0, 1.8), (-18.5, 6.0, 1.3), (83.0, -31.0, 1.3), (16.0, 52.0, 1.7), (-14.0, 26.0, 2.0), (52.0, -44.0 + 4.0, 1.1),
 ];
 
 const PAD: (f32, f32) = (-14.0, -25.0);
@@ -78,7 +83,25 @@ fn dig(p: Vec2) -> f32 {
     let r = 33.0 + 5.0 * noise2(a.cos() * 2.0, a.sin() * 2.0, 21.0) + 1.6 * noise2(a.cos() * 9.0, a.sin() * 9.0, 22.0);
     let heap = if l < r { 15.0 * smooth(r, r * 0.42, l) + smooth(r, r * 0.7, l) * (0.7 * noise2(q.x / 5.0, q.y / 5.0, 23.0) + 0.25 * noise2(q.x / 1.3, q.y / 1.3, 24.0)) } else { 0.0 };
     let pond = if (q.x - POND.0).abs() < 13.0 && (q.y - POND.1).abs() < 7.0 { 2.4 } else { 0.0 };
-    pond - heap
+    let (out, off) = road(q);
+    // wheels sank in
+    let rut = if out < 0.0 { 0.07 * smooth(0.55, 0.15, (off.abs() - 0.95).abs()) * smooth(0.0, -0.6, out) } else { 0.0 };
+    // nobody levels a yard like this one any more
+    let rough = if yard(q) < 0.0 { 0.05 * (noise2(q.x / 3.1, q.y / 3.1, 25.0) - 0.6).min(0.0).abs() } else { 0.0 };
+    pond - heap + (rut + rough) * smooth(0.0, 0.5, built(q))
+}
+
+/// Metres to the nearest floor or footing, about.
+fn built(q: Vec2) -> f32 {
+    let r = |c: (f32, f32), a: f32, b: f32| ((q.x - c.0).abs() - a).max((q.y - c.1).abs() - b);
+    let mut d = r(CAST, 11.5, 16.5).min(r(MILL, 47.5, 20.0)).min(r(SHED, 29.0, 17.0)).min(r(ENGINES, 9.0, 15.0)).min(r(FURNACE, 9.5, 9.5)).min(r(CATCHER, 5.0, 5.0)).min(r(OLD, 7.0, 7.0)).min(r(TOWER, 5.5, 5.5)).min(r(BINS, 20.0, 6.0)).min(r((61.0, 0.0), 15.0, 7.5)).min(r((85.0, 1.0), 4.5, 4.5)).min(r((-58.0, -40.5), 3.6, 3.6)).min(r(POND, 15.0, 9.0)).min(r((10.0, RAILS), 125.0, 2.0)).min(r((30.0, 13.9), 98.0, 2.2)).min(r((30.0, 30.0), 3.5, 13.5)).min(r((50.0, -51.5), 52.0, 3.8)).min(r((8.0, -27.0), 3.8, 24.0)).min(r((99.0, -39.0), 3.8, 14.0));
+    for (u, w, a, b, _) in RUINS {
+        d = d.min(r((u, w), a + 1.0, b + 1.0));
+    }
+    for (u, w, z) in DEBRIS.into_iter().chain(SCRAP.map(|s| (s.0, s.1, 2.6))) {
+        d = d.min(r((u, w), z * 1.7, z * 1.7));
+    }
+    d
 }
 
 fn yard(q: Vec2) -> f32 {
@@ -120,21 +143,45 @@ fn own(p: Vec2) -> Option<Own> {
         let moss = smooth(0.35, 0.6, n(3.6, 43.0) + 0.4 * n(0.9, 44.0));
         return Some(Own { kind: if moss > 0.5 { GRASS } else { ASPHALT }, share: if moss > 0.5 { 0.7 * moss } else { 0.9 - 0.75 * dirt }, col: blend(c, [92.0, 98.0, 60.0], moss * 0.8), much: 1.0, short: moss < 0.6 });
     }
-    // two tracks of concrete road lead through it
-    let road = ((q.y + 20.0 + 2.0 * (q.x / 30.0).sin()).abs() - 2.6).max(-60.0 - q.x).max(q.x - 4.0).min(((q.x + 4.0 + 1.5 * (q.y / 17.0).sin()).abs() - 2.6).max(q.y - 2.0).max(-100.0 - q.y)).min(((q.y - 58.0 + 2.0 * (q.x / 23.0).sin()).abs() - 2.6).max(-48.0 - q.x));
-    let green = smooth(0.02, 0.38, n(11.0, 45.0) + 0.55 * n(3.1, 46.0) + 0.2 * rough + if q.y > 14.0 { 0.34 } else { 0.10 });
-    if road + 0.8 * rough < 0.0 {
-        let worn = smooth(-0.1, 0.4, n(3.4, 47.0) + 0.5 * n(0.8, 48.0));
-        let moss = smooth(0.30, 0.55, n(2.2, 49.0) + 0.5 * n(0.7, 50.0));
-        return Some(Own { kind: if moss > 0.5 { GRASS } else { ASPHALT }, share: if moss > 0.5 { moss } else { 0.95 - 0.55 * worn }, col: blend(blend([134.0, 130.0, 123.0], [104.0, 94.0, 84.0], worn), [88.0, 98.0, 58.0], moss), much, short: moss < 0.5 });
+    // how green it is: wide, soft patches, and between grass and gravel always
+    // a strip of bare soil
+    let wet = PUDDLES.iter().map(|l| (q - vec2(l.0, l.1)).length() / l.2.max(l.3)).fold(9.0, f32::min);
+    let lush = 0.48 + 0.50 * n(12.0, 45.0) + 0.30 * n(3.7, 46.0) + 0.20 * n(1.1, 51.0) + if q.y > 14.0 { 0.16 } else { 0.0 };
+    let lush = lush * (1.0 - 0.8 * near(FURNACE, 17.0)) * smooth(0.4, 2.8, (q.y - RAILS).abs() + rough) * smooth(0.9, 1.7, wet);
+    let meadow = blend([104.0, 100.0, 74.0], [78.0, 87.0, 56.0], 0.5 + 0.9 * n(2.3, 52.0));
+    let (road, off) = road(q);
+    if road + 0.9 * rough < 0.0 {
+        // slabs that broke; mud in the ruts, grass between them
+        let rut = smooth(0.75, 0.2, (off.abs() - 0.95).abs() + 0.3 * rough);
+        let worn = smooth(-0.35, 0.35, n(3.4, 47.0) + 0.5 * n(0.8, 48.0) + 0.5 * rut);
+        let between = smooth(0.55, 0.1, off.abs() + 0.3 * rough).max(smooth(-0.9, -0.1, road)) * smooth(0.25, 0.7, lush);
+        let c = blend(blend([128.0, 123.0, 115.0], [98.0, 87.0, 76.0], worn), [70.0, 61.0, 53.0], 0.7 * rut);
+        let grass = between * (1.0 - rut) > 0.5;
+        return Some(Own { kind: if grass { GRASS } else { ASPHALT }, share: if grass { smooth(0.5, 0.9, between) } else { (0.9 - 0.85 * worn).max(0.05) * smooth(0.5, 0.2, between * (1.0 - rut)) }, col: blend(c, meadow, 0.75 * between * (1.0 - rut)), much, short: true });
     }
-    let green = green * (1.0 - 0.8 * near(FURNACE, 17.0)) * smooth(0.6, 2.6, (q.y - RAILS).abs() + rough);
-    if green > 0.45 {
-        return Some(Own { kind: GRASS, share: green, col: blend(c, [94.0, 104.0, 60.0], green), much, short: false });
+    c = blend(c, [66.0, 58.0, 51.0], 0.55 * smooth(1.6, 0.8, wet));
+    if lush > 0.5 {
+        return Some(Own { kind: GRASS, share: smooth(0.50, 0.95, lush), col: blend(c, meadow, 0.25 + 0.65 * smooth(0.45, 0.95, lush)), much, short: false });
     }
-    let gravel = smooth(-0.2, 0.3, n(4.0, 40.0));
-    Some(Own { kind: GRAVEL, share: 0.12 + 0.75 * gravel, col: blend(c, [94.0, 104.0, 60.0], green * 0.8), much, short: green < 0.22 })
+    let gravel = smooth(-0.35, 0.35, n(4.0, 40.0) + 0.4 * n(1.2, 53.0)) * smooth(0.50, 0.25, lush);
+    Some(Own { kind: GRAVEL, share: 0.05 + 0.85 * gravel, col: blend(c, meadow, 0.25 * smooth(0.20, 0.5, lush)), much, short: true })
 }
+
+/// Metres outside of the roads through the works, and from the middle of the
+/// nearest one.
+fn road(q: Vec2) -> (f32, f32) {
+    let a = q.y + 20.0 + 2.0 * (q.x / 30.0).sin();
+    let b = q.x + 4.0 + 1.5 * (q.y / 17.0).sin();
+    let c = q.y - 58.0 + 2.0 * (q.x / 23.0).sin();
+    let l = [((a.abs() - 2.6).max(-62.0 - q.x).max(q.x - 3.0), a), ((b.abs() - 2.6).max(q.y - 2.0).max(-100.0 - q.y), b), ((c.abs() - 2.6).max(-48.0 - q.x).max(q.x - 108.0), c)];
+    l.into_iter().min_by(|a, b| a.0.total_cmp(&b.0)).unwrap()
+}
+
+/// Where water stands: middle, half sizes.
+const PUDDLES: [(f32, f32, f32, f32); 16] = [
+    (-40.0, -30.0, 4.2, 2.2), (-3.0, -58.0, 1.1, 3.4), (16.0, -48.0, 2.0, 1.2), (60.0, -30.0, 3.4, 1.9), (10.0, 58.6, 3.0, 0.9), (-72.0, -24.0, 2.4, 1.5), (-52.0, -19.4, 3.2, 0.7), (-24.0, -20.2, 2.6, 0.6),
+    (-86.0, -34.0, 3.6, 2.0), (12.0, -84.0, 2.4, 3.2), (-6.4, -78.0, 0.7, 2.6), (62.0, -12.0, 2.6, 1.3), (108.0, -12.0, 3.0, 2.2), (60.0, 57.0, 3.4, 0.8), (-104.0, -14.0, 3.0, 2.2), (44.0, -49.0, 1.6, 1.0),
+];
 
 fn spec() -> Spec {
     let flat = |(u, w): (f32, f32), a: f32, b: f32, y: f32, rim: f32| { let p = at(u, w); Flat { x: p.x, z: p.y, yaw: TURN, a, b, y, rim, worn: 0.0 } };
@@ -149,13 +196,13 @@ fn spec() -> Spec {
     Spec {
         name: NAME,
         style: &WORKS,
-        sheet: 0,
+        sheet: 1,
         flats: vec![flat((10.0, -44.0), 125.0, 57.0, LOW, 11.0), flat((30.0, 45.0), 80.0, 30.0, HIGH, 13.0)],
         ways,
         crags: 0.0,
         crag_at: |_| 0.0,
         treads: 0.0,
-        pools: [(-40.0f32, -30.0f32, 4.2f32, 2.2f32), (-3.0, -58.0, 2.6, 4.0), (16.0, -48.0, 2.0, 1.2), (60.0, -30.0, 3.4, 1.9), (10.0, 62.0, 3.0, 1.8), (-72.0, -24.0, 2.4, 1.5)].iter().map(|(u, w, a, b)| { let p = at(*u, *w); [p.x, p.y, *a, *b, *u] }).collect(),
+        pools: PUDDLES.iter().map(|(u, w, a, b)| { let p = at(*u, *w); [p.x, p.y, *a, *b, -TURN] }).collect(),
         rubble: [(CAST, 15.0f32), ((-20.0, 45.0), 14.0), ((-80.0, -48.0), 8.0), (OLD, 9.0)].iter().map(|(c, r)| { let p = at(c.0, c.1); [p.x, p.y, *r] }).collect(),
         clear: vec![[p.x, p.y, 14.0]],
         stones: (0.10, [0.46, 0.42, 0.39]),
@@ -311,16 +358,86 @@ pub(super) fn make() -> (Vec<f32>, Scene) {
                     put(&mut k, (u, w), if w > 14.0 { HIGH } else { LOW }, 0.7 * i as f32);
                     iron::debris(&mut k, r, 40 + i as i32);
                 }
+                for (i, (u, w, what, yaw)) in SCRAP.into_iter().enumerate() {
+                    k.thing(format!("scrap {i}"), Kind::Stands, &[]);
+                    put(&mut k, (u, w), if w > 14.0 { HIGH } else { LOW }, yaw);
+                    iron::scrap(&mut k, what, 70 + i as i32);
+                }
                 boulders(&mut k, &g, &s, 46, (at(HEAP.0, HEAP.1).x, at(HEAP.0, HEAP.1).y, 52.0), (0.4, 1.7), [0.46, 0.40, 0.38], 1);
             }
         }
         k
     });
-    kit.sheet = 0;
+    kit.sheet = 1;
     woods(&mut kit, ROOM, &g, &d, &s);
     pioneers(&mut kit, &g);
     kit.end();
-    scene(kit, g, &s)
+    let full = boxes(&kit);
+    let (fine, mut scene) = scene(kit, g, &s);
+    let meadow = scene.grass.take();
+    scene.grass = Some(Box::new(move |k, g, lo, side| {
+        if let Some(t) = &meadow {
+            t(k, g, lo, side);
+        }
+        weeds(k, g, lo, side, &full);
+    }));
+    (fine, scene)
+}
+
+/// Weeds in the cinders, more of them at the edge of the grass and along
+/// walls; crumbs of slag and brick between them.
+fn weeds(k: &mut Kit, g: &Ground, lo: Vec2, side: f32, full: &Boxes) {
+    const E: f32 = 0.62;
+    // (only the works)
+    if yard(uw(lo + side * 0.5)) > side {
+        return;
+    }
+    let n = (side / E).round() as i32;
+    let e = side / n as f32;
+    let (i0, j0) = ((lo.x / e).round() as i32, (lo.y / e).round() as i32);
+    for j in j0..j0 + n {
+        for i in i0..i0 + n {
+            let s = j.wrapping_mul(4099) + i;
+            let d = |c: i32| dice(s, c);
+            let p = vec2((i as f32 + d(61)) * e, (j as f32 + d(62)) * e);
+            let q = uw(p);
+            if yard(q) > 0.0 || k.v.len() > 64_000 {
+                continue;
+            }
+            let Some(o) = own(p) else { continue };
+            let (out, off) = road(q);
+            let track = out < 0.0 && off.abs() > 0.5 && off.abs() < 1.5;
+            let foot = v3(p.x, g.at(p.x, p.y), p.y);
+            let grass = o.kind == GRASS;
+            let patch = 0.5 + 0.4 * noise2(p.x / 2.9, p.y / 2.9, 71.0) + 0.3 * noise2(p.x / 9.0, p.y / 9.0, 72.0);
+            let wall = d(63) < 0.8 && !free(full, foot, 0.75, 0.4);
+            let many = if wall { 0.55 } else if track { 0.02 } else if grass { 0.20 } else { 0.05 + 0.42 * smooth(0.45, 0.95, patch) };
+            if d(64) > many {
+                // crumbs
+                if !grass && d(65) < 0.20 * patch && free(full, foot, 0.04, 0.2) {
+                    let col = [[0.24, 0.22, 0.22], [0.40, 0.27, 0.21], [0.36, 0.34, 0.32]][(d(66) * 2.99) as usize];
+                    parts::stone(k, foot, 0.05 + 0.20 * d(67).powi(4), s, col);
+                }
+                continue;
+            }
+            if !free(full, foot, 0.10, 0.4) {
+                continue;
+            }
+            let dry = d(68);
+            let t = 0.78 + 0.35 * d(69);
+            let tint = [mix(0.50, 0.86, dry) * t, mix(0.50, 0.56, dry) * t, mix(0.55, 0.88, dry) * t];
+            let z = (0.55 + 0.75 * d(70)) * if wall { 1.35 } else { 1.0 };
+            let slope = g.slope(p.x, p.y);
+            if wall && d(71) < 0.42 {
+                // brambles
+                parts::herb(k, foot, (1.5 * z, 1.0 * z), 6, s, slope, [0.42 * t, 0.48 * t, 0.46 * t]);
+            } else if d(72) < 0.45 {
+                parts::herb(k, foot, (0.46 * z, 0.62 * z), [8, 9, 10, 15, 12][(d(73) * 4.99) as usize], s, slope, tint);
+            } else {
+                parts::tussock(k, foot, (0.22 * z, 0.32 * z), 9, s, slope, tint);
+            }
+        }
+    }
 }
 
 /// Birches and willows that seeded themselves in the yard, in the halls below
@@ -348,6 +465,22 @@ fn pioneers(k: &mut Kit, g: &Ground) {
         }
         done.push(p);
         tree(k, foot, h, 9000 + i, false);
+    }
+    // bushes crowd along walls and scrap
+    for i in 0..9000 {
+        let d = |c: i32| dice(i, 400 + c);
+        let q = vec2(mix(-118.0, 134.0, d(1)), mix(-100.0, 76.0, d(2)));
+        let p = at(q.x, q.y);
+        let foot = v3(p.x, g.at(p.x, p.y), p.y);
+        let h = 0.8 + 1.5 * d(3).powi(2);
+        let near = !free(&full, foot, 1.9, 0.6) && free(&full, foot, 0.25 + 0.30 * h, h);
+        let lane = (q.y - RAILS).abs() < 2.6 || [(CAST, 14.5f32, 3.2f32), (ENGINES, 12.5, 3.2), (SHED, 31.5, 3.4), (OLD, 11.0, 3.2), (BINS, 23.0, 5.0)].iter().any(|(c, a, b)| (q.x - c.0).abs() < *a && (q.y - c.1).abs() < *b)
+            || [-78.0f32, -60.0].iter().any(|w| (q.y - w).abs() < 3.2) && (q.x - MILL.0).abs() < 52.0 || SHED.0 - 27.0 < q.x && q.x < SHED.0 + 27.0 && (q.y - SHED.1).abs() < 20.0 && (q.y - SHED.1).abs() > 14.0 && (q.x / 9.0).sin() > 0.6;
+        if !near || lane || road(q).0 < 0.8 || d(4) > 0.25 + 0.7 * noise2(p.x / 7.0, p.y / 7.0, 63.0) || g.slope(p.x, p.y).y < 0.8 || done.iter().any(|o| o.distance(p) < 0.9 + 0.3 * h) {
+            continue;
+        }
+        done.push(p);
+        tree(k, foot, h, 14000 + i, false);
     }
 }
 
