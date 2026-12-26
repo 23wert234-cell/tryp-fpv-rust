@@ -21,6 +21,7 @@ pub mod sport;
 pub mod town;
 pub mod village;
 pub mod winter;
+pub mod iron;
 
 use kit::{Kit, Mat, MATS};
 #[cfg(not(target_arch = "wasm32"))]
@@ -136,6 +137,14 @@ pub const SANDS: Style = Style {
         (Mat::Plaster, ("SOLID;RAIN 3.0;STUCCO;WEAR 2.0", "mud_c", "mud_n", [0.63, 0.588, 0.45, 0.72, 0.9, 0.7, 0.4, 1.5])),
     ],
     mats: &[Mat::Concrete, Mat::Metal, Mat::Rubber, Mat::Rock, Mat::Props, Mat::Plants, Mat::Stone, Mat::Wood, Mat::Plank, Mat::Plaster],
+    ..YARD
+};
+
+/// Works gone to ruin: brick, stone, rusty steel, cinders and weeds.
+pub const WORKS: Style = Style {
+    mats: &[Mat::Concrete, Mat::Sheet, Mat::Metal, Mat::Rubber, Mat::Glass, Mat::Gravel, Mat::Rock, Mat::Props, Mat::Plants, Mat::Stone, Mat::Wood, Mat::Plank, Mat::Plaster, Mat::Brick],
+    swap: &[STUCCO],
+    blades: true,
     ..YARD
 };
 

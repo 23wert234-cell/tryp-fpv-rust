@@ -18,6 +18,7 @@ pub use custom::set as set_custom;
 mod cove;
 mod wadi;
 mod frost;
+mod forge;
 mod etretat;
 mod landwasser;
 mod paris;
@@ -46,8 +47,9 @@ pub const ARENA: &str = "ValleyStadium";
 pub const COVE: &str = "CoveTown";
 pub const WADI: &str = "WadiTemple";
 pub const FROST: &str = "FrostDam";
+pub const FORGE: &str = "OldForge";
 pub const ODER: &str = "OderPowerhouse";
-pub const WORLDS: [&str; 15] = [LANDWASSER, ETRETAT, PETRA, RUDERSDORF, CAMPUS, PARIS, ODER, QUARRY, SANTA_MONICA, PALOS_VERDES, ALPINE, ARENA, COVE, WADI, FROST];
+pub const WORLDS: [&str; 16] = [LANDWASSER, ETRETAT, PETRA, RUDERSDORF, CAMPUS, PARIS, ODER, QUARRY, SANTA_MONICA, PALOS_VERDES, ALPINE, ARENA, COVE, WADI, FROST, FORGE];
 
 /// The map somebody made with the editor (`custom::set`).
 pub const CUSTOM: &str = "Custom";
@@ -67,6 +69,7 @@ pub fn modern(world: &str) -> Option<(&'static str, &'static look::Style)> {
         COVE => Some((COVE, &look::HARBOR)),
         WADI => Some((WADI, &look::SANDS)),
         FROST => Some((FROST, &look::SNOWS)),
+        FORGE => Some((FORGE, &look::WORKS)),
         _ => None,
     }
 }
@@ -1328,6 +1331,7 @@ pub fn plan(world: &str) -> Plan {
         12 => cove::plan(),
         13 => wadi::plan(),
         14 => frost::plan(),
+        15 => forge::plan(),
         _ => custom::plan(),
     }
 }
@@ -2461,6 +2465,7 @@ fn courses(world: &str) -> &'static [Course] {
         COVE => cove::COURSES,
         WADI => wadi::COURSES,
         FROST => frost::COURSES,
+        FORGE => forge::COURSES,
         PARIS => &[("Paris_TowerDive", paris::DIVE), ("Paris_SeineBridges", paris::SEINE), ("Paris_ChampDeMars", paris::MARS), ("Paris_Rooftops", paris::ROOFS)],
         _ => &[],
     }
@@ -2476,6 +2481,7 @@ pub fn routes(world: &str, g: &dyn Fn(f32, f32) -> f32) -> Option<(Vec<route::Ro
         COVE => Some(cove::routes(g)),
         WADI => Some(wadi::routes(g)),
         FROST => Some(frost::routes(g)),
+        FORGE => Some(forge::routes(g)),
         _ => None,
     }
 }
@@ -2519,6 +2525,7 @@ pub fn colors(world: &str) -> Option<([f32; 3], [f32; 3], [f32; 3])> {
         COVE => ([0.26, 0.52, 0.87], [0.62, 0.55, 0.42], [0.60, 0.54, 0.47]),
         WADI => ([0.30, 0.54, 0.84], [0.82, 0.73, 0.57], [0.80, 0.70, 0.54]),
         FROST => ([0.26, 0.49, 0.84], [0.86, 0.89, 0.94], [0.56, 0.57, 0.60]),
+        FORGE => ([0.32, 0.53, 0.83], [0.48, 0.50, 0.36], [0.52, 0.48, 0.45]),
         PARIS => ([0.34, 0.54, 0.84], [0.50, 0.58, 0.36], [0.72, 0.69, 0.62]),
         PALOS_VERDES => ([0.27, 0.51, 0.86], [0.44, 0.56, 0.32], [0.72, 0.62, 0.46]),
         SANTA_MONICA => ([0.28, 0.52, 0.86], [0.50, 0.58, 0.36], [0.72, 0.69, 0.62]),
@@ -2554,6 +2561,8 @@ pub fn sun(world: &str) -> Option<Vec3> {
         WADI => (44.0, 0.74, 0.60),
         // early afternoon in winter: low over the left side of the valley
         FROST => (31.0, -0.62, 0.78),
+        // forenoon: on the furnaces and the gates of the halls
+        FORGE => (38.0, 0.97, 0.08),
         // afternoon, from beyond the left bank
         PARIS => (42.0, -0.74, 0.62),
         CUSTOM => (42.0, -0.66, 0.60),
@@ -2580,6 +2589,7 @@ pub fn fog(world: &str) -> Option<(f32, f32)> {
         COVE => Some((480.0, 7600.0)),
         WADI => Some((420.0, 7000.0)),
         FROST => Some((380.0, 6600.0)),
+        FORGE => Some((360.0, 5600.0)),
         _ => None,
     }
 }
@@ -4432,6 +4442,7 @@ mod tests {
                 COVE => cove::probes(),
                 WADI => wadi::probes(),
                 FROST => frost::probes(),
+                FORGE => forge::probes(),
                 _ => campus::probes(),
             };
             for (a, b) in open {

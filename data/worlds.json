@@ -258,6 +258,13 @@
   "challenge_targets": {}
  },
  {
+  "world": "OldForge",
+  "races": [],
+  "challenges": [],
+  "spots": [],
+  "challenge_targets": {}
+ },
+ {
   "world": "Forges",
   "races": [],
   "challenges": [],
