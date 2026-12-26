@@ -21,6 +21,7 @@ pub mod sport;
 pub mod town;
 pub mod village;
 pub mod winter;
+pub mod cement;
 pub mod iron;
 
 use kit::{Kit, Mat, MATS};
@@ -67,6 +68,8 @@ pub struct Style {
     pub snow: bool,
     /// nobody mows its meadows: straw, clumps and bare spots by turns
     pub wild: bool,
+    /// (dry) hills of grass gone to straw, bushes only here and there
+    pub gold: bool,
 }
 
 /// Stone, dirt and meadows, leaf trees.
@@ -82,6 +85,7 @@ pub const YARD: Style = Style {
     blades: false,
     snow: false,
     wild: false,
+    gold: false,
 };
 /// The same with firs.
 pub const ALPS: Style = Style {
@@ -156,6 +160,17 @@ pub const WORKS: Style = Style {
     ],
     blades: true,
     wild: true,
+    ..YARD
+};
+
+/// Works in a dry country, in use: pale with dust, sheets sun-bleached.
+pub const KILNS: Style = Style {
+    mats: &[Mat::Concrete, Mat::Sheet, Mat::Metal, Mat::Rubber, Mat::Glass, Mat::Gravel, Mat::Rock, Mat::Props, Mat::Plants, Mat::Plank],
+    plants: "plants_alp",
+    swap: &[(Mat::Metal, ("SOLID;METAL;VARY", "metal_c", "metal_n", [0.7, 0.37, 0.0, 1.0, 0.35, 0.8, 1.2, 0.0]))],
+    dry: true,
+    gold: true,
+    blades: true,
     ..YARD
 };
 

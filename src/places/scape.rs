@@ -432,6 +432,21 @@ fn paint(g: &mut Ground, s: &Spec) {
             }
             let k = (j * m + i) * 4;
             let v = noise2(p.x / 2.2, p.y / 2.2, 93.0) * 0.5 + noise2(p.x / 13.0, p.y / 13.0, 92.0) * 0.5;
+            if s.style.gold {
+                // (the picture was taken through haze)
+                let a = [0, 1, 2].map(|n| q.air[k + n] as f32);
+                let warm = smooth(6.0, 34.0, a[0] - a[2]);
+                let n = |s: f32, k: f32| noise2(p.x / s, p.y / s, k);
+                let v = 0.5 + 0.5 * n(23.0, 95.0) + 0.35 * n(5.0, 96.0) + 0.3 * n(1.6, 97.0);
+                let bare = 0.55 * smooth(0.25, 0.60, 0.6 * n(3.4, 98.0) + 0.5 * n(1.1, 99.0) + 0.3 * n(29.0, 91.0));
+                let bush = 0.45 * brush(p) * grove(p);
+                let light = (a[0] * 0.3 + a[1] * 0.6 + a[2] * 0.1) / 118.0;
+                return Some((k, [0, 1, 2].map(|n| {
+                    let gold = mix([146.0, 127.0, 92.0][n], [184.0, 166.0, 122.0][n], v.clamp(0.0, 1.0)) * (0.45 + 0.55 * light);
+                    let gold = mix(gold, [150.0, 128.0, 100.0][n], bare);
+                    mix(mix(a[n] * 1.12, gold, 0.25 + 0.65 * warm), [74.0, 78.0, 50.0][n], bush).clamp(0.0, 255.0) as u8
+                })));
+            }
             let (earth, straw, bush) = (0.45 * smooth(-0.02, -0.35, v), 0.42 * smooth(0.0, 0.35, v), 0.62 * brush(p));
             let of = |n: usize| {
                 let a = mix(q.air[k + n] as f32, [128.0, 106.0, 82.0][n], earth);
@@ -785,6 +800,11 @@ fn brush(p: Vec2) -> f32 {
     most
 }
 
+/// Where bushes stand on hills of straw, 0..1.
+fn grove(p: Vec2) -> f32 {
+    smooth(0.12, 0.42, noise2(p.x / 47.0, p.y / 47.0, 90.0) + 0.3 * noise2(p.x / 11.0, p.y / 11.0, 89.0))
+}
+
 /// Blades in the shade of bushes, and dried up (times the colour of the leaf
 /// they are cut from).
 const STRAW: ([f32; 3], [f32; 3]) = ([0.52, 0.50, 0.55], [1.0, 0.62, 1.0]);
@@ -792,7 +812,7 @@ const STRAW: ([f32; 3], [f32; 3]) = ([0.52, 0.50, 0.55], [1.0, 0.62, 1.0]);
 /// The same for dry slopes: straw, herbs, low bushes, earth and stones
 /// between them; weeds along walls and where paving ends.
 #[allow(clippy::too_many_arguments)]
-fn scrub(k: &mut Kit, g: &Ground, lo: Vec2, side: f32, full: &Boxes, own: fn(Vec2) -> Option<Own>, many: f32, grey: [f32; 3], (shore, swept): (f32, bool)) {
+fn scrub(k: &mut Kit, g: &Ground, lo: Vec2, side: f32, full: &Boxes, own: fn(Vec2) -> Option<Own>, many: f32, grey: [f32; 3], (shore, swept, gold): (f32, bool, bool)) {
     const E: f32 = 0.48;
     let n = (side / E).round() as i32;
     let e = side / n as f32;
@@ -829,7 +849,7 @@ fn scrub(k: &mut Kit, g: &Ground, lo: Vec2, side: f32, full: &Boxes, own: fn(Vec
                 None if kind == CLIFF && !(swept && share == 0) => (0.10 * patch, 0.03),
                 None => {
                     let lush = if kind == GRASS { share as f32 / 255.0 } else { 0.25 };
-                    bush = brush(q);
+                    bush = brush(q) * if gold { grove(q) } else { 1.0 };
                     ((0.30 + 0.60 * lush) * smooth(0.16, 0.55, patch + 0.25 * lush) * (1.0 - 0.3 * bush) + 0.3 * bush, many * (1.1 - patch).max(0.2))
                 }
             };
@@ -886,7 +906,8 @@ pub fn turf(k: &Kit, s: &Spec) -> crate::look::Grow {
     if s.style.dry {
         // nothing grows in the water; the editor has it at any height
         let shore = if swept { s.lakes.first().map_or(f32::MIN, |l| l[0] + 0.12) } else { 0.12 };
-        return Box::new(move |k, g, lo, side| scrub(k, g, lo, side, &full, own, many, grey, (shore, swept)));
+        let gold = s.style.gold;
+        return Box::new(move |k, g, lo, side| scrub(k, g, lo, side, &full, own, many, grey, (shore, swept, gold)));
     }
     let blades = s.style.blades;
     let wild = s.style.wild;
