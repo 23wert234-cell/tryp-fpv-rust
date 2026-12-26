@@ -1059,6 +1059,8 @@ impl NetClient {
                 self.sync = Sync { offset: now as f64 - t * 1000.0, ..Sync::default() };
                 (self.pings, self.ping_at) = (0, 0.0);
                 (self.last, self.sent_gate, self.gate_told) = (None, 0, None);
+                // the server has forgotten it too
+                self.my_vote = None;
                 self.peers.clear();
                 self.standings.clear();
                 self.blasts.clear();
@@ -2207,6 +2209,17 @@ mod tests {
         assert_eq!(c.gate_to_tell(&d, 5, 10600, 11.6), None);
         c.message(12.0, me(5));
         assert_eq!(c.gate_to_tell(&d, 5, 12000, 13.0), None);
+    }
+
+    #[test]
+    fn a_vote_is_gone_with_the_connection() {
+        let mut c = joined(1);
+        c.my_vote = Some(2);
+        let v = c.vote.take().unwrap();
+        c.vote = Some(Vote { candidates: v.candidates.clone(), current: v.current.clone(), votes: v.votes, online: v.online, needed: v.needed });
+        c.message(5.0, S2C::Welcome { version: VERSION, id: 7, mode: 1, now: 5000 });
+        c.message(5.0, S2C::Map { epoch: 1, since: 0, current: v.current, candidates: v.candidates, votes: [0; 3], online: 2, needed: 2 });
+        assert_eq!(c.my_vote, None);
     }
 
     #[test]
