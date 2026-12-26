@@ -17,6 +17,7 @@ bin=${BIN:-$root/target/release/bosco-tech-fpv}
 view() {
     case $1 in
     WadiTemple) echo "1 -36,22,8,-105,10,-58" ;;
+    OldForge) echo "1 =106,30,-20,40,1,-3" ;;
     FrostDam) echo "1 =-75,40,330,-30,4,420" ;;
     CoveTown) echo "1 12,30,72,-70,8,-30" ;;
     Forges) echo "1 -110,40,-110,0,5,0" ;;

@@ -3,7 +3,7 @@
 How remade maps are drawn: scanned materials, light worked out from the real
 shapes, things built in detail. Quarry Valley (`QuarryWorks`), Alpine Ride
 (`AlpineTarn`), Stadium (`ValleyStadium`), San Carlo (`CoveTown`), Desert Lost Temple
-(`WadiTemple`) and Winter Mood (`FrostDam`) are made this way; what they show and where that comes from is in
+(`WadiTemple`), Winter Mood (`FrostDam`) and Forges (`OldForge`) are made this way; what they show and where that comes from is in
 [PLACES.md](PLACES.md).
 
 - `src/look.rs`, `src/look/fs.glsl`: drawing. The colour of the ground comes

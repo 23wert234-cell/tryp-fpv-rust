@@ -379,7 +379,8 @@ mod tests {
         r.at[0] = deep;
         r.wait(300);
         assert_eq!(r.fire(deep, b), 0);
-        assert!(r.noted(Fault::Wall) > 0);
+        // (maps made of meshes have seams: there it is called Rock)
+        assert!(r.noted(Fault::Wall) + r.noted(Fault::Rock) > 0);
     }
 
     #[test]

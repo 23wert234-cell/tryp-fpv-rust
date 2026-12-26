@@ -595,7 +595,7 @@ fn bot_fight(map: &str, secs: f32, seed: u64) -> Tape {
 fn bots_pass_the_checks_like_pilots() {
     let _g = lock();
     let secs: f32 = setting("SM_SECS", "60").parse().unwrap();
-    for map in setting("SM_MAPS", "ParisSeine,Forges,BlockWorld,Landwasser").split(',') {
+    for map in setting("SM_MAPS", "ParisSeine,OldForge,BlockWorld,Landwasser").split(',') {
         honest("bots", map, &bot_fight(map, secs, 3));
     }
     voxel::leave();

@@ -183,7 +183,9 @@ pub fn hall(k: &mut Kit, h: &Hall) {
                     k.paint(Mat::Glass, [0.32, 0.45, 0.25]);
                 } else {
                     let (t, old) = (0.60 + 0.42 * dice(n, 4), dice(n / 6, 5));
-                    k.paint(Mat::Sheet, [0.31 * t, (0.255 + 0.045 * old) * t, (0.22 + 0.08 * old) * t]);
+                    // zinc gone dull, every fourth one is rust all over
+                    let red = if dice(n, 11) < 0.25 { 0.75 } else { 0.25 * old };
+                    k.paint(Mat::Sheet, [0.225 * t, (0.218 - 0.095 * red) * t, (0.205 - 0.125 * red) * t]);
                 }
                 let under = tone(k.col, 0.75);
                 let nrm = (p[2] - p[0]).cross(p[3] - p[1]).normalize();
@@ -503,7 +505,7 @@ pub fn old_furnace(k: &mut Kit) {
     k.paint(Mat::Concrete, tone(CEMENT, 0.9));
     k.block(v3(-5.75, 7.85, -5.75), v3(5.75, 8.25, 5.75), 0.05);
     k.paint(Mat::Brick, tone(BRICK, 0.8));
-    k.lathe(Vec3::ZERO, Vec3::Y, &[(0.0, 8.2), (2.0, 8.2), (2.0, 9.7), (1.45, 9.7), (1.45, 8.5), (0.0, 8.5)], 20);
+    k.within(Affine3A::from_rotation_y(0.07), |k| k.lathe(Vec3::ZERO, Vec3::Y, &[(0.0, 8.2), (2.0, 8.2), (2.0, 9.7), (1.45, 9.7), (1.45, 8.5), (0.0, 8.5)], 20));
     steel(k, DARK, 0.75);
     for y in [5.9f32, 7.1] {
         for s in [-1.0f32, 1.0] {
@@ -654,7 +656,7 @@ pub fn water_tower(k: &mut Kit) {
     k.paint(Mat::Concrete, CEMENT);
     k.lathe(Vec3::ZERO, Vec3::Y, &[(0.0, 12.95), (4.2, 12.95), (4.9, 13.4), (4.9, 13.7), (0.0, 13.7)], 28);
     steel(k, [0.38, 0.30, 0.25], 0.72);
-    k.lathe(Vec3::ZERO, Vec3::Y, &[(4.6, 13.7), (4.6, 18.6), (4.75, 18.65), (4.75, 18.8), (0.0, 20.6)], 28);
+    k.lathe(Vec3::ZERO, Vec3::Y, &[(0.0, 13.6), (4.6, 13.6), (4.6, 18.6), (4.75, 18.65), (4.75, 18.8), (0.0, 20.6)], 28);
     for y in [15.3f32, 16.9] {
         k.lathe(Vec3::ZERO, Vec3::Y, &[(4.58, y - 0.08), (4.66, y - 0.07), (4.66, y + 0.07), (4.58, y + 0.08)], 28);
     }

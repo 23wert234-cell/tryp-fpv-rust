@@ -179,6 +179,14 @@ float sunlit(vec3 p, vec3 N) {
 
 vec3 lin(vec3 c) { return c * c; }
 
+#if defined(RUSTY) && !defined(LOW)
+float blot(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f *= f * (3.0 - 2.0 * f);
+    vec4 h = fract(sin(mod(vec4(i.x, i.x + 1.0, i.x, i.x + 1.0), 97.0) * 12.99 + mod(vec4(i.y, i.y, i.y + 1.0, i.y + 1.0), 89.0) * 78.23) * 437.58);
+    return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
+}
+#endif
 void main() {
     vec3 view = wpos - CamPos;
     float d = length(view);
@@ -275,12 +283,12 @@ void main() {
 #if defined(RUSTY) && !defined(LOW)
     // rust runs down from nails and joints, in spots it ate all of the zinc;
     // moss in cushions, most low on the slope
-    float vein = texture2D(Nrm, vec2(uv.x * 0.37, uv.y * 0.023 + 0.7)).b;
-    float spot = texture2D(Nrm, uv * SCALE * 0.21 + vec2(0.41, 0.73)).b;
-    float eaten = smoothstep(-0.02, 0.10, (vein - 0.44) * 1.2 + (spot - big.b) * 1.1 + 0.025);
-    c = mix(c, vec3(0.150, 0.066, 0.032) * (0.55 + 0.9 * t.r / MEAN) * (0.75 + 0.5 * spot), 0.78 * eaten);
-    float cushion = smoothstep(0.02, 0.07, (big.b - 0.44) - (spot - 0.44) * 0.6) * smoothstep(0.5, 0.8, N.y);
-    c = mix(c, vec3(0.072, 0.082, 0.026) * (0.5 + n.b), 0.70 * cushion);
+    float vein = blot(vec2(uv.x * 2.7, uv.y * 0.24)) * 0.6 + blot(vec2(uv.x * 7.1, uv.y * 0.6)) * 0.4;
+    float spot = blot(uv * vec2(0.31, 0.37) + 5.3);
+    float eaten = smoothstep(0.42, 0.60, vein * 0.52 + spot * 0.48 + (n.b - 0.44) * 0.9);
+    c = mix(c, vec3(0.098, 0.038, 0.019) * (0.55 + 0.6 * t.r / MEAN) * (0.55 + 0.9 * vein), 0.86 * eaten);
+    float cushion = smoothstep(0.50, 0.78, blot(uv * 0.8 + 11.0) * 0.6 + blot(uv * 3.7) * 0.4 + (n.b - 0.44) * 0.8) * smoothstep(0.5, 0.8, N.y);
+    c = mix(c, vec3(0.048, 0.056, 0.018) * (0.5 + n.b), 0.78 * cushion);
     rough = mix(rough, 0.95, max(eaten, cushion));
 #endif
 #if defined(MOSS) && !defined(LOW)

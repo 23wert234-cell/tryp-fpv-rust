@@ -255,6 +255,7 @@ Path | Status | Evidence and use
 `assets/previews/Landwasser.jpg` | own render; underlying rights depend on map | maps.rs; tools/render_maps.sh
 `assets/previews/MegaBando.jpg` | own render of map from TRYP FPV | maps.rs; tools/render_maps.sh
 `assets/previews/OderPowerhouse.jpg` | own render of map from survey data (dl-de/by-2-0, ODbL 1.0, Copernicus) | maps.rs; tools/render_maps.sh
+`assets/previews/OldForge.jpg` | own render; underlying rights: IGN, Licence Ouverte Etalab 2.0 | maps.rs; tools/render_maps.sh
 `assets/previews/PalosVerdes.jpg` | own render of map from public domain survey data | maps.rs; tools/render_maps.sh
 `assets/previews/ParisSeine.jpg` | own render; underlying rights depend on map | maps.rs; tools/render_maps.sh
 `assets/previews/Petra.jpg` | own render; underlying rights depend on map | maps.rs; tools/render_maps.sh
@@ -357,6 +358,16 @@ Path | Status | Evidence and use
 `data/places/OderPowerhouse.json` | free licence: ODbL 1.0 + dl-de/by-2-0 | places.rs scenery; PLACES.md
 `data/places/OderPowerhouse_bare.hgt` | free licence: dl-de/by-2-0 | places.rs scenery; PLACES.md
 `data/places/OderPowerhouse_far.hgt` | free licence: dl-de/by-2-0 + Copernicus DEM | places.rs scenery; PLACES.md
+`data/places/OldForge.hgt` | free licence: IGN, Licence Ouverte Etalab 2.0 | places/; tools/look_land.py; PLACES.md
+`data/places/OldForge.jpg` | free licence: IGN, Licence Ouverte Etalab 2.0 | places/; tools/look_land.py; PLACES.md
+`data/places/OldForge.json` | free licence: IGN, Licence Ouverte Etalab 2.0 | places/; tools/look_land.py; PLACES.md
+`data/places/OldForge.sky` | own, worked out from the map | places/; tools/look_light.py
+`data/places/OldForge_far.hgt` | free licence: Copernicus DEM | places/; tools/look_land.py; PLACES.md
+`data/places/OldForge_land.hgt` | free licence: IGN, Licence Ouverte Etalab 2.0 | places/; tools/look_land.py; PLACES.md
+`data/places/OldForge_land.jpg` | free licence: IGN, Licence Ouverte Etalab 2.0 | places/; tools/look_land.py; PLACES.md
+`data/places/OldForge_light.jpg` | own, worked out from the map | places/; tools/look_light.py
+`data/places/OldForge_wide.hgt` | free licence: IGN, Licence Ouverte Etalab 2.0 | places/; tools/look_land.py; PLACES.md
+`data/places/OldForge_wide.jpg` | free licence: IGN, Licence Ouverte Etalab 2.0 | places/; tools/look_land.py; PLACES.md
 `data/places/PalosVerdes.hgt` | public domain: USGS 3DEP | places.rs scenery; PLACES.md
 `data/places/PalosVerdes.json` | public domain: USGS 3DEP lidar, NAIP, Census TIGER/Line, own analysis | places.rs scenery; PLACES.md
 `data/places/PalosVerdes_far.hgt` | public domain: USGS 3DEP | places.rs scenery; PLACES.md

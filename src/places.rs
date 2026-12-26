@@ -4203,7 +4203,7 @@ mod tests {
             }
             let (_, t, marks, pad, yaw) = enter(w);
             set_active_pad(pad, yaw);
-            assert_eq!(marks.len(), if w == ETRETAT || w == PARIS || w == PALOS_VERDES || w == ALPINE || w == COVE || w == WADI { 1 } else if w == RUDERSDORF { 3 } else if w == ODER { 8 } else if w == ARENA { 9 } else { 0 });
+            assert_eq!(marks.len(), if w == ETRETAT || w == PARIS || w == PALOS_VERDES || w == ALPINE || w == COVE || w == WADI || w == FORGE { 1 } else if w == RUDERSDORF { 3 } else if w == ODER { 8 } else if w == ARENA { 9 } else { 0 });
             assert_eq!(water_rects(&marks).len(), marks.len(), "{w}: too little blue to count as water");
             assert!(t.h.iter().all(|h| h.is_finite()));
             let p = ACTIVE.with(|a| a.borrow().clone()).unwrap();
@@ -4485,6 +4485,7 @@ mod tests {
                     || (p.kind == 5 && (y < 0.3 || p.plan.shape.dust(a.x, a.y).is_none_or(|d| d < 0.08) || a.distance(vec2(0.0, -150.0)) < 95.0))
                     // (not through halls: only a few points of a round are looked at)
                     || ((p.kind == 3 || WORLDS[p.kind] == COVE) && (y < 1.0 || p.tris.hit(q + Vec3::Y * 1.2, Vec3::new(b.x, z + 1.2, b.y)).is_some() || p.tris.below(a.x, a.y, 1e6, true).is_some_and(|t| t > y + 0.5)))
+                    || WORLDS[p.kind] == FORGE && (p.tris.hit(q + Vec3::Y * 1.2, Vec3::new(b.x, z + 1.2, b.y)).is_some() || p.tris.below(a.x, a.y, 1e6, true).is_some_and(|t| t > y + 0.5))
                     || trees && p.plan.trees.iter().any(|t| vec2(t.0.x, t.0.z).distance(a) < t.1 * 0.7 + 1.0)
             })
         })

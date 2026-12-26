@@ -281,6 +281,41 @@ protection.)
 - It took the place of an older map under the same name and number. Records and
   ghosts of the two are kept apart.
 
+## Forges
+
+![Forges](worlds/forges.jpg)
+
+1 x 1 km of a side valley between low, wooded hills, with ironworks that were left
+to themselves decades ago. Only the ground is real: a valley in the Haute-Marne in
+France, a region that lived from iron for centuries; the game does not say which
+it is, and there are no buildings at this spot today. It lies in no reserve and
+in no zone closed to drones.
+
+- From data (IGN, Licence Ouverte / Etalab 2.0): relief (LiDAR HD, 0.5 m and 2 m),
+  colour of the meadows and where the wood is (BD ORTHO); `tools/look_fetch_fr.py`,
+  `tools/look_land.py`. Copernicus GLO-30 further off.
+- Made up: the whole works on two terraces with a wall of stone between them: a
+  blast furnace with its hoist, dust catcher and three stoves, an older furnace of
+  stone, casting hall, rolling mill, sawtooth shed, engine house, ore bins, water
+  tower, two chimneys, the gas main, sidings with wagons, a cooling pond, the slag
+  heap and three houses without roofs (`src/look/iron.rs`, `src/places/forge.rs`).
+  Building types are those usual between 1850 and 1930, not copies of one works.
+- What time did: sheets of the roofs are rusty, mossy, bent, slid down or gone;
+  soil, slag, gravel and weeds between broken slabs, ruts with puddles, scrap,
+  bushes along the walls and young trees in the halls.
+- Simplified: water stands only in the pond (puddles are thin), nothing in the
+  works moves; branches let machines through, only trunks are solid.
+- Courses: 18, lengthwise through both naves of the rolling mill (Rolling Thunder,
+  Nave Run), through the vault of the old furnace (Cinder Mile, Terrace Twist, Vault
+  Dash), across casting hall and engine house (Blast Round, Straight Through), below
+  the ore bins and the hoist (Hoist And Hammer, Slag And Sparks, Under The Bins),
+  through the shed (Sawtooth Sprint), around chimney and furnace top (Chimney Screw,
+  Crown Of The Furnace), over slag heap and pond (Slag Peak, Pond Skimmer), along
+  the gas main and the terraces (Gas Main Weave, Apprentice Lap, Night Watch). The
+  demo pilot flies them all in the test `new_maps_can_be_flown`.
+- It took the place of an older map under the same name and number. Records and
+  ghosts of the two are kept apart.
+
 ## OderTwins: Vogelsang power station, Germany
 
 ![OderTwins](worlds/odertwins.jpg)
@@ -541,12 +576,12 @@ used; the names of the places come from public news of the game they were in.
 | Data | Used for | Licence | Credit |
 | --- | --- | --- | --- |
 | swissALTI3D, swisstopo | relief of Landwasser | [open government data, free use with credit](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices) | Source: Federal Office of Topography swisstopo |
-| swissALTI3D, swissSURFACE3D, SWISSIMAGE, swissBUILDINGS3D, swisstopo | relief, trees, colour of the ground, houses, rails and motorway of Quarry Valley; relief, trees and colour of the ground of Alpine Ride; relief, trees, colour of the ground and houses of Stadium | [open government data, free use with credit](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices) | ©swisstopo |
-| LiDAR HD (terrain and surface models), IGN | relief and trees of Étretat; relief, tower, roofs and trees of Paris; relief, roofs and trees of San Carlo | [Licence Ouverte / Etalab 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) | IGN – LiDAR HD |
+| swissALTI3D, swissSURFACE3D, SWISSIMAGE, swissBUILDINGS3D, swisstopo | relief, trees, colour of the ground, houses, rails and motorway of Quarry Valley; relief, trees and colour of the ground of Alpine Ride; relief, trees, colour of the ground and houses of Stadium; relief and woods of Winter Mood | [open government data, free use with credit](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices) | ©swisstopo |
+| LiDAR HD (terrain and surface models), IGN | relief and trees of Étretat; relief, tower, roofs and trees of Paris; relief, roofs and trees of San Carlo; relief of Forges | [Licence Ouverte / Etalab 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) | IGN – LiDAR HD |
 | BD TOPO, IGN | houses and waters of Paris; houses, streets, bridges and rails of San Carlo | Licence Ouverte / Etalab 2.0 | IGN – BD TOPO |
-| BD ORTHO, IGN | colour of the ground of San Carlo | Licence Ouverte / Etalab 2.0 | IGN – BD ORTHO |
+| BD ORTHO, IGN | colour of the ground of San Carlo and Forges | Licence Ouverte / Etalab 2.0 | IGN – BD ORTHO |
 | DGM1, bDOM, laser points, LoD2 and DOP20, Landesvermessung und Geobasisinformation Brandenburg | relief, buildings, trees and ground cover of Rüdersdorf and OderTwins | [Data licence Germany – attribution – version 2.0](https://www.govdata.de/dl-de/by-2-0) | © GeoBasis-DE / LGB, dl-de/by-2-0, data changed |
-| Copernicus GLO-30 | country around the maps (but not Paris, Santa Monica and Palos Verdes Cliffs), relief of Petra, mountains of Quarry Valley, Alpine Ride, Stadium, San Carlo and Desert Lost Temple | [Copernicus DEM licence](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) | see below |
+| Copernicus GLO-30 | country around the maps (but not Paris, Santa Monica and Palos Verdes Cliffs), relief of Petra, mountains of Quarry Valley, Alpine Ride, Stadium, San Carlo, Desert Lost Temple, Winter Mood and Forges | [Copernicus DEM licence](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) | see below |
 | 3D Elevation Program (ground and laser scan), U.S. Geological Survey | relief, heights, trees, poles and the corner shop of Bosco Tech; relief, buildings and trees of Santa Monica and Palos Verdes Cliffs; relief of Desert Lost Temple | public domain | Data courtesy of the U.S. Geological Survey |
 | NAIP aerial photo, U.S. Geological Survey / USDA | only looked at: ground cover, lines and colours of Bosco Tech; measured: ground cover, streets and colours of Santa Monica and Palos Verdes Cliffs; colour of the ground of Desert Lost Temple | public domain | Data courtesy of the U.S. Geological Survey; USDA |
 | TIGER/Line, U.S. Census Bureau | course of the streets of Santa Monica and Palos Verdes Cliffs | public domain | U.S. Census Bureau, TIGER/Line |

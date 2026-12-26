@@ -224,7 +224,7 @@ const WATER: f32 = 0.25;
 
 pub(super) fn plan() -> Plan {
     let p = at(POND.0, POND.1);
-    let water = vec![(v3(p.x, WATER - 0.5, p.y), v3(29.6, 1.0, 25.4), Color::new(0.07, 0.12, 0.08, 1.0))];
+    let water = vec![(v3(p.x, WATER - 0.5, p.y), v3(29.6, 1.0, 25.4), Color::new(0.04, 0.13, 0.19, 1.0))];
     let pad = at(PAD.0, PAD.1);
     super::scape::plan(make(), water, (pad, at(-1.0, 0.0)))
 }

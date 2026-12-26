@@ -948,10 +948,10 @@ pub fn turf(k: &Kit, s: &Spec) -> crate::look::Grow {
                     let leaf = [(c[0] / c[1].max(0.02) * 0.80).clamp(0.45, 0.80), 0.74, (c[2] / c[1].max(0.02) * 0.95).clamp(0.35, 0.80)];
                     // (the leaf they are cut from is yellow, a wild meadow is not)
                     let leaf = if wild { [leaf[0] * 0.86, 0.60, (leaf[2] * 1.45).min(0.80)] } else { leaf };
-                    let tint = if wild { [tint[0] * 0.80, tint[1] * 0.76, (tint[2] * 1.2).min(0.7)] } else { tint };
+                    let tint = if wild { [(tint[0] * 1.15).min(1.0), tint[1] * 1.12, (tint[2] * 1.7).min(0.95)] } else { tint };
                     let leaf = [0, 1, 2].map(|n| mix(leaf[n], STRAW.1[n], old) * t);
                     tussock(k, p, (0.40 * tall, 0.36 * tall), 13, s, slope, leaf);
-                    if dice(s, 50) < 0.65 {
+                    if dice(s, 50) < if wild { 0.35 } else { 0.65 } {
                         let cell = if patch > 0.80 && dice(s, 51) < 0.3 { 13 } else { [8, 9, 10, 15, 11][(dice(s, 52) * 4.4) as usize] };
                         herb(k, p, (0.46 * tall, 0.80 * tall), cell, s, slope, tint);
                     }

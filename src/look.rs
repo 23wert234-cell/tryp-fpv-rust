@@ -150,7 +150,9 @@ pub const WORKS: Style = Style {
     swap: &[
         STUCCO,
         // roofs rust in runs, moss sits where water stays
-        (Mat::Sheet, ("SOLID;RUSTY;WEAR 2.0", "sheet_c", "sheet_n", [0.42, 0.667, 0.7, 0.355, 0.8, 1.0, 1.2, 0.45])),
+        (Mat::Sheet, ("SOLID;RUSTY;WEAR 2.0", "sheet_c", "sheet_n", [0.42, 0.667, 0.7, 0.355, 0.12, 1.0, 0.4, 0.45])),
+        // (large vessels, seen from far)
+        (Mat::Metal, ("SOLID;METAL;VARY", "metal_c", "metal_n", [0.7, 0.37, 0.0, 1.0, 0.0, 0.8, 1.2, 0.0])),
     ],
     blades: true,
     wild: true,
