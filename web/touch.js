@@ -588,10 +588,15 @@ Object.assign(importObject.env, {
         try { new_screen(old); } finally { drawing = false; }
     },
 });
+// the throttle before the stick moved the camera of the photo mode
+let photo_throttle = null;
 function new_screen(old) {
     // taps that were meant for another page
     if (old.s !== scr.s || old.id !== scr.id) taps.length = 0;
-    if (old.s !== scr.s && scr.s !== "fly" && scr.s !== "photo") release_all();
+    if (old.s !== scr.s && scr.s !== "photo" && (scr.s !== "fly" || old.s === "photo")) release_all();
+    const t = sticks[throttle_side(touch_opts.mode)];
+    if (scr.s === "photo" && old.s !== "photo") photo_throttle = t.at[1];
+    if (old.s === "photo" && scr.s !== "photo" && photo_throttle !== null) { t.nudge(photo_throttle - t.at[1]); photo_throttle = null; }
     show_layers();
     if (old.s !== scr.s || old.id !== scr.id) focus_first();
 }
