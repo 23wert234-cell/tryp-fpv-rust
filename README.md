@@ -692,10 +692,7 @@ or MP4 if `ffmpeg` is installed, and have no sound.
   lists every `Maps/<World>/` entry in all 51 paks; the persistent umaps hold
   each world's real static-mesh name table (AlpineRide alone names 545 SMs).
   Twelve worlds now place landmark kits built from those names - Alizol tank
-  yard + warehouse, CementFactory silos + kiln stack, IronMine headframe + pit
-  rim, Rudersdorf village + church,
-  Forges furnaces + vault,
-  MegaBando cages + stalls, ChinaRace arch bridge.
+  yard + warehouse, IronMine headframe + pit rim, ChinaRace arch bridge.
 - Drifting cloud billboards (issue #80): a sparse layer of soft, unlit,
   alpha-blended billboards at altitude that drift with the WIND preset
   direction, wrap around the camera (parallax) and fade out between the
@@ -1361,9 +1358,8 @@ or MP4 if `ffmpeg` is installed, and have no sound.
   | world | tile (m) | texels/m | texture shows |
   |---|---|---|---|
   | ChinaRace | 4 | 128 | fine gravel / terrazzo |
-  | Forges, IronMine | 5 | 102 | cobbles, river stones, rubble |
-  | MegaBando | 6 | 85 | grass / dirt fields |
-  | CementFactory | 8 | 64 | asphalt, concrete slabs |
+  | IronMine | 5 | 102 | cobbles, river stones, rubble |
+  | DriftYard | 8 | 64 | asphalt, concrete slabs |
   | SpecialBeef | 24 | 21 | grass-card gradient (bands if tiled small) |
   | Alizol | 65 | 8 | foliage atlas, wrong texture (unchanged) |
   | fallback grass/snow | 8 | 32 (256 px) | |
@@ -1840,18 +1836,6 @@ or MP4 if `ffmpeg` is installed, and have no sound.
 - Frame time in AlpineRide, race start to frame 600 on the headless box: 32.5 / 34.4 s against main's 29.8 / 32.3 s, about +7 %.
 - Tests: mixed ages in the scatter, no monocultures, sparse snags, several silhouettes per species, layered canopies, parts inside the collider height. The WinterMood pine-only assertion became "pine-dominated".
 
-## Round 73: Forges gets its own identity (#217, 1 of 9)
-
-- Palette: a smoky amber sky, cinder-and-rust ground, dark slag rock, and a warm smoke haze of its own. Forges no longer shares its tint with CementFactory or IronMine.
-- Landmarks:
-  - A stack yard of three tall brick chimneys (34–46 m) with sooty caps, each over a furnace with a glowing mouth and a molten pit.
-  - A blast furnace: a tapering rust shell, a gas main and a glowing tap hole, three hot-blast stoves and a stepped skip incline.
-  - Three stepped slag heaps with molten runs down their tops.
-- Course-side dressing every 80 m on alternating sides, 40 m off the line and well outside the 18 m keep-clear band: ladle cars on rail spurs glowing at the brim, ingot stacks on pallets, and pipe racks.
-- Mood: about 110 embers drift up the screen and flicker, through the existing weather hook.
-- Before/after shots (same hooks: chase cam at frame 400, top-down at frame 60) are in `docs/worlds/forges_*`. Race start to frame 400 took 21.9 s, against 22.3 s on main.
-- Test: Forges' palette is unique among the nine worlds, chimneys and molten glow are present, and no dressing sits inside the keep-clear band.
-
 ## Round 74: IronMine gets its own identity (#217, 2 of 9)
 
 - Palette: iron-oxide country, with a pale overcast sky, red ochre spoil ground, dark hematite rock and a dusty red haze of its own.
@@ -1871,37 +1855,12 @@ or MP4 if `ffmpeg` is installed, and have no sound.
 - Headless hooks: TRYP_SPECTATE=frame enters spectate at that frame, TRYP_SPECTATE=frame:chase starts on the chase cam.
 - Test: wrap law, chase trails behind and aims ahead, orbit radius/height/aim, None outside the recording. 135/135 release tests.
 
-## Round 75: CementFactory gets its own identity (#217, 3 of 9)
-
-- Palette: chalk and dust, with a milky sky, pale limestone ground, bright quarry faces and a milky haze of its own.
-- Landmarks:
-  - A 52 m preheater tower, an open frame with five decks of stacked cyclones.
-  - A rotary kiln falling away from the tower on piers to a burner hood with a glowing port.
-  - A stepped clinker dome and a covered conveyor bridge.
-  - Two sets of terraced limestone benches.
-- Course-side dressing every 85 m on alternating sides, outside the keep-clear band: cement bags on pallets, concrete pipe sections and orange mixer drums.
-- Mood: big, faint puffs of cement dust hang and drift.
-- Before/after shots are in `docs/worlds/cement_*`. Race start to frame 400 took 23.4 s, against 22.7 s on main.
-- Test: the palette is unique among the nine worlds, the tower and benches are present, and the race line stays clear.
-
 ## Round 76: course-side furniture (#41)
 
 - Sponsor banner poles and three-tyre stacks stand between every second gate, alternating sides and kinds, just outside the obstacle keep-clear band and seated on the terrain.
 - Purely cosmetic: brushing a banner whips its cloth (the whip impulse feeds the banner wind law); brushing a tyre stack topples it one tyre at a time, each tyre starting 0.12 s after the one below and taking 0.5 s, rotating about the stack base toward the impact. No push-out, no damage; nothing spawns in freestyle.
 - TRYP_FURNDBUG logs the placed pieces.
 - Test: whip decay + topple stagger law, tyre offsets fall over toward the impact, placement law. 143/143 release tests.
-
-## Round 77: MegaBando gets its own identity (#217, 4 of 9)
-
-- Palette: a derelict mega-site gone back to nature, with a grey-green overcast sky, moss-and-weed ground, stained concrete rock and a damp green-grey haze.
-- Landmarks:
-  - The bando itself: a 4 x 3 column grid, four to five storeys tall, with slabs missing, a mossy top deck and rusty rebar stubs.
-  - A water tower toppling toward the site, its legs stepping sideways as they rise.
-  - Three stained concrete walls with bright graffiti panels.
-- Course-side dressing every 75 m on alternating sides, outside the keep-clear band: rubble piles, burnt-out car shells, oil drums and broken chain-link fences.
-- Mood: thistle seeds float across the view.
-- Before/after shots are in `docs/worlds/megabando_*`. Race start to frame 400 took 21.2 s, against 22.2 s on main.
-- Test: the palette is unique among the nine worlds, the skeleton columns and slabs are present, and the race line stays clear.
 
 ## Round 77: guided training course (#38)
 
@@ -1997,8 +1956,8 @@ by the VTX pass on llvmpipe, not render faults.
 
 ## Round 83: #217 shot pairs completed for the last five worlds
 
-The #217 revamp had before/after pairs in `docs/worlds/` for Forges,
-IronMine, CementFactory and MegaBando only. QuarryValley, AlpineRide,
+The #217 revamp had before/after pairs in `docs/worlds/` for
+IronMine only of the maps still here. QuarryValley, AlpineRide,
 WinterMood, Rudersdorf and Fjordland now have the same treatment: the
 "before" build is `658f1f4~1` (before the all-worlds dressing upgrade),
 the "after" build is current main, and both states of a pair share one

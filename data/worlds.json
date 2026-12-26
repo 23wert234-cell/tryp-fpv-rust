@@ -258,11 +258,55 @@
   "challenge_targets": {}
  },
  {
-  "world": "Forges",
-  "races": [],
-  "challenges": [],
-  "spots": [],
-  "challenge_targets": {}
+  "world": "OldForge",
+  "races": [
+   "RollingThunder",
+   "CinderMile",
+   "SlagAndSparks",
+   "HoistAndHammer",
+   "TerraceTwist",
+   "BlastRound"
+  ],
+  "challenges": [
+   "NaveRun",
+   "VaultDash",
+   "StraightThrough",
+   "UnderTheBins",
+   "SawtoothSprint",
+   "ChimneyScrew",
+   "CrownOfTheFurnace",
+   "SlagPeak",
+   "PondSkimmer",
+   "GasMainWeave",
+   "ApprenticeLap",
+   "NightWatch"
+  ],
+  "spots": [
+   "Spots_OF_RollingMill",
+   "Spots_OF_CastingHall",
+   "Spots_OF_EngineHouse",
+   "Spots_OF_SawtoothShed",
+   "Spots_OF_BlastFurnace",
+   "Spots_OF_OldFurnace",
+   "Spots_OF_OreBins",
+   "Spots_OF_SlagHeap",
+   "Spots_OF_Pond",
+   "Spots_OF_GasMain"
+  ],
+  "challenge_targets": {
+   "NaveRun": 75.5,
+   "VaultDash": 41.5,
+   "StraightThrough": 48,
+   "UnderTheBins": 72,
+   "SawtoothSprint": 67.5,
+   "ChimneyScrew": 69,
+   "CrownOfTheFurnace": 91.5,
+   "SlagPeak": 84,
+   "PondSkimmer": 63.5,
+   "GasMainWeave": 45,
+   "ApprenticeLap": 35,
+   "NightWatch": 62
+  }
  },
  {
   "world": "ValleyStadium",
@@ -288,14 +332,53 @@
   "challenge_targets": {}
  },
  {
-  "world": "CementFactory",
+  "world": "DryKiln",
   "races": [
-   "BandoFabrica",
-   "CementFactory"
+   "ClinkerExpress",
+   "LimestoneLoop",
+   "HighFeed",
+   "DustDevil"
   ],
-  "challenges": [],
-  "spots": [],
-  "challenge_targets": {}
+  "challenges": [
+   "WorkshopDash",
+   "UnderTheSilos",
+   "KilnShadow",
+   "StoneStore",
+   "BenchBowl",
+   "StackSpiral",
+   "CycloneFloor",
+   "GapAtTheTower",
+   "CoolerThread",
+   "DayShift",
+   "BeltLine",
+   "NightWatchman"
+  ],
+  "spots": [
+   "Spots_DK_StoneStore",
+   "Spots_DK_GrindingHall",
+   "Spots_DK_CementSilos",
+   "Spots_DK_PreheaterTower",
+   "Spots_DK_KilnPiers",
+   "Spots_DK_CoolerHouse",
+   "Spots_DK_Quarry",
+   "Spots_DK_Crusher",
+   "Spots_DK_Stack",
+   "Spots_DK_Workshop"
+  ],
+  "challenge_targets": {
+   "WorkshopDash": 38.5,
+   "UnderTheSilos": 50,
+   "KilnShadow": 34,
+   "StoneStore": 40.5,
+   "BenchBowl": 63.5,
+   "StackSpiral": 89,
+   "CycloneFloor": 60.5,
+   "GapAtTheTower": 55,
+   "CoolerThread": 76.5,
+   "DayShift": 38,
+   "BeltLine": 56.5,
+   "NightWatchman": 66.5
+  }
  },
  {
   "world": "PalosVerdes",
@@ -310,13 +393,53 @@
   "challenge_targets": {}
  },
  {
-  "world": "MegaBando",
+  "world": "RidgeShell",
   "races": [
-   "Megabando"
+   "RoughcastRally",
+   "HalfBuiltHustle",
+   "BridgeToNowhere",
+   "TopStorey"
   ],
-  "challenges": [],
-  "spots": [],
-  "challenge_targets": {}
+  "challenges": [
+   "CorridorWest",
+   "LobbyCheckIn",
+   "DeepEnd",
+   "SkyLobby",
+   "LevelTwoPlease",
+   "ParkingFine",
+   "CraneOperator",
+   "WaterTowerWaltz",
+   "UnderTheDeck",
+   "GroundFloorTour",
+   "ServiceEntrance",
+   "InspectionRound"
+  ],
+  "spots": [
+   "Spots_RS_Tower",
+   "Spots_RS_Lobby",
+   "Spots_RS_WestWing",
+   "Spots_RS_BrokenWing",
+   "Spots_RS_PoolHall",
+   "Spots_RS_ParkingDeck",
+   "Spots_RS_Bridge",
+   "Spots_RS_Ravine",
+   "Spots_RS_Crane",
+   "Spots_RS_WaterTower"
+  ],
+  "challenge_targets": {
+   "CorridorWest": 24.5,
+   "LobbyCheckIn": 40,
+   "DeepEnd": 45.5,
+   "SkyLobby": 76.5,
+   "LevelTwoPlease": 61,
+   "ParkingFine": 70.5,
+   "CraneOperator": 81,
+   "WaterTowerWaltz": 89.5,
+   "UnderTheDeck": 83.5,
+   "GroundFloorTour": 80.5,
+   "ServiceEntrance": 59,
+   "InspectionRound": 83.5
+  }
  },
  {
   "world": "RudersdorfWorks",

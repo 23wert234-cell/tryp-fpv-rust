@@ -487,7 +487,12 @@ impl Kit {
         let (f, _) = Self::frame(a, a + axis);
         let plain = [shape[0], shape[shape.len() / 2], shape[shape.len() - 1]];
         let shape = if self.pass == 2 && shape.len() > 4 { &plain } else { shape };
+        // what covers a large vessel is laid around it, not each side for itself:
+        // that would draw it out or squeeze it
+        let wide = shape.iter().map(|p| p.0).fold(0.0, f32::max);
+        let around = matches!(self.mat, Mat::Metal | Mat::Concrete | Mat::Brick) && wide > 1.4 && self.at.transform_vector3(axis).normalize_or_zero().y.abs() > 0.95;
         self.within(f, |k| {
+            let mut along = 0.0;
             for q in shape.windows(2) {
                 let (dr, dy) = (q[1].0 - q[0].0, q[1].1 - q[0].1);
                 let slope = vec2(dy, -dr).normalize_or_zero();
@@ -496,8 +501,13 @@ impl Kit {
                     for i in 0..=n {
                         let (s, c) = (i as f32 / n as f32 * std::f32::consts::TAU).sin_cos();
                         k.vert(v3(c * r, y, -s * r), v3(c * slope.x, slope.y, -s * slope.x));
+                        if let Some(v) = k.v.last_mut().filter(|_| around) {
+                            let far = if (r, y) == q[1] { dr.hypot(dy) } else { 0.0 };
+                            v.uv = vec2(i as f32 / n as f32 * std::f32::consts::TAU * q[0].0.max(q[1].0), along + far);
+                        }
                     }
                 }
+                along += dr.hypot(dy);
                 let m = n as u32 + 1;
                 for i in 0..n as u32 {
                     let q = first + i;

@@ -169,7 +169,7 @@ fn picture(name: &str) -> (usize, Vec<u8>) {
 }
 
 /// Metres to a line on the ground.
-fn off_line(line: &[Vec2], p: Vec2) -> f32 {
+pub fn off_line(line: &[Vec2], p: Vec2) -> f32 {
     line.windows(2).map(|w| {
         let d = w[1] - w[0];
         p.distance(w[0] + d * ((p - w[0]).dot(d) / d.length_squared()).clamp(0.0, 1.0))
@@ -432,10 +432,57 @@ fn paint(g: &mut Ground, s: &Spec) {
             }
             let k = (j * m + i) * 4;
             let v = noise2(p.x / 2.2, p.y / 2.2, 93.0) * 0.5 + noise2(p.x / 13.0, p.y / 13.0, 92.0) * 0.5;
+            if s.style.gold {
+                // (the picture was taken through haze)
+                let a = [0, 1, 2].map(|n| q.air[k + n] as f32);
+                let warm = smooth(6.0, 34.0, a[0] - a[2]);
+                let n = |s: f32, k: f32| noise2(p.x / s, p.y / s, k);
+                let v = 0.5 + 0.5 * n(23.0, 95.0) + 0.45 * n(5.0, 96.0) + 0.5 * n(1.5, 97.0);
+                let bare = 0.55 * smooth(0.25, 0.60, 0.6 * n(3.4, 98.0) + 0.5 * n(1.1, 99.0) + 0.3 * n(29.0, 91.0));
+                let light = (a[0] * 0.3 + a[1] * 0.6 + a[2] * 0.1) / 118.0;
+                return Some((k, [0, 1, 2].map(|n| {
+                    let gold = mix([164.0, 147.0, 112.0][n], [206.0, 190.0, 148.0][n], v.clamp(0.0, 1.0)) * (0.45 + 0.55 * light);
+                    let gold = mix(gold, [150.0, 128.0, 100.0][n], bare);
+                    mix(a[n] * 1.12, gold, 0.25 + 0.65 * warm).clamp(0.0, 255.0) as u8
+                })));
+            }
             let (earth, straw, bush) = (0.45 * smooth(-0.02, -0.35, v), 0.42 * smooth(0.0, 0.35, v), 0.62 * brush(p));
             let of = |n: usize| {
                 let a = mix(q.air[k + n] as f32, [128.0, 106.0, 82.0][n], earth);
                 mix(mix(a, [140.0, 128.0, 84.0][n], straw), [70.0, 77.0, 46.0][n], bush) as u8
+            };
+            Some((k, [of(0), of(1), of(2)]))
+        }).collect::<Vec<_>>());
+        for (k, c) in made.into_iter().flatten() {
+            g.air[k..k + 3].copy_from_slice(&c);
+        }
+    }
+    if s.style.wild {
+        // the picture was taken through haze: greener, then clumps, straw and
+        // spots of earth; in ploughed fields weeds
+        let q = &*g;
+        let made = spread(&rows, |&j| (0..m).filter_map(|i| {
+            let p = vec2(q.lo.x + (i as f32 + 0.5) * c, q.lo.y + (j as f32 + 0.5) * c);
+            let much = 1.0 - (s.own)(p).map_or(0.0, |o| o.much);
+            if much <= 0.0 {
+                return None;
+            }
+            let k = (j * m + i) * 4;
+            let a = [0, 1, 2].map(|n| q.air[k + n] as f32);
+            let green = smooth(-3.0, 7.0, a[1] - (a[0] + a[2]) * 0.5);
+            let n = |s: f32, k: f32| noise2(p.x / s, p.y / s, k);
+            let (wide, mid, fine) = (n(19.0, 92.0), n(5.3, 93.0), n(1.7, 94.0));
+            // drier on what rises
+            let straw = smooth(-0.05, 0.55, 0.7 * wide + 0.5 * mid + 0.35 * fine);
+            let lush = smooth(0.05, 0.6, 0.6 * n(9.0, 95.0) + 0.5 * n(2.6, 96.0) - 0.4 * wide);
+            let earth = smooth(0.34, 0.62, 0.55 * mid + 0.55 * fine + 0.25 * n(31.0, 97.0));
+            let light = (a[0] * 0.3 + a[1] * 0.6 + a[2] * 0.1) / 100.0;
+            let of = |n: usize| {
+                let grass = mix(mix([88.0, 96.0, 64.0][n], [134.0, 124.0, 92.0][n], 0.75 * straw), [64.0, 79.0, 46.0][n], 0.7 * lush) * (0.55 + 0.45 * light);
+                let soil = mix(a[n], [104.0, 88.0, 68.0][n], 0.35);
+                let weeds = mix(soil, [92.0, 97.0, 66.0][n], 0.55 * smooth(0.0, 0.5, mid + 0.6 * fine));
+                let v = mix(weeds, mix(grass, [112.0, 94.0, 70.0][n], 0.65 * earth), green) * (1.0 + 0.10 * fine);
+                mix(a[n], v, much).clamp(0.0, 255.0) as u8
             };
             Some((k, [of(0), of(1), of(2)]))
         }).collect::<Vec<_>>());
@@ -752,6 +799,11 @@ fn brush(p: Vec2) -> f32 {
     most
 }
 
+/// Where bushes stand on hills of straw, 0..1.
+pub(super) fn grove(p: Vec2) -> f32 {
+    smooth(0.12, 0.42, noise2(p.x / 47.0, p.y / 47.0, 90.0) + 0.3 * noise2(p.x / 11.0, p.y / 11.0, 89.0))
+}
+
 /// Blades in the shade of bushes, and dried up (times the colour of the leaf
 /// they are cut from).
 const STRAW: ([f32; 3], [f32; 3]) = ([0.52, 0.50, 0.55], [1.0, 0.62, 1.0]);
@@ -759,7 +811,7 @@ const STRAW: ([f32; 3], [f32; 3]) = ([0.52, 0.50, 0.55], [1.0, 0.62, 1.0]);
 /// The same for dry slopes: straw, herbs, low bushes, earth and stones
 /// between them; weeds along walls and where paving ends.
 #[allow(clippy::too_many_arguments)]
-fn scrub(k: &mut Kit, g: &Ground, lo: Vec2, side: f32, full: &Boxes, own: fn(Vec2) -> Option<Own>, many: f32, grey: [f32; 3], (shore, swept): (f32, bool)) {
+fn scrub(k: &mut Kit, g: &Ground, lo: Vec2, side: f32, full: &Boxes, own: fn(Vec2) -> Option<Own>, many: f32, grey: [f32; 3], (shore, swept, gold): (f32, bool, bool)) {
     const E: f32 = 0.48;
     let n = (side / E).round() as i32;
     let e = side / n as f32;
@@ -772,7 +824,8 @@ fn scrub(k: &mut Kit, g: &Ground, lo: Vec2, side: f32, full: &Boxes, own: fn(Vec
                 continue;
             }
             let p = v3(q.x, g.at(q.x, q.y), q.y);
-            if p.y < shore {
+            // (valleys of straw have no water, however low)
+            if p.y < shore && !gold {
                 continue;
             }
             let d = dice(s, 43);
@@ -796,8 +849,13 @@ fn scrub(k: &mut Kit, g: &Ground, lo: Vec2, side: f32, full: &Boxes, own: fn(Vec
                 None if kind == CLIFF && !(swept && share == 0) => (0.10 * patch, 0.03),
                 None => {
                     let lush = if kind == GRASS { share as f32 / 255.0 } else { 0.25 };
-                    bush = brush(q);
-                    ((0.30 + 0.60 * lush) * smooth(0.16, 0.55, patch + 0.25 * lush) * (1.0 - 0.3 * bush) + 0.3 * bush, many * (1.1 - patch).max(0.2))
+                    // (hills of straw have bushes of their own)
+                    bush = if gold { 0.0 } else { brush(q) };
+                    if gold {
+                        ((0.55 + 0.45 * lush) * smooth(-0.05, 0.35, patch + 0.3 * lush), many * 0.4)
+                    } else {
+                        ((0.30 + 0.60 * lush) * smooth(0.16, 0.55, patch + 0.25 * lush) * (1.0 - 0.3 * bush) + 0.3 * bush, many * (1.1 - patch).max(0.2))
+                    }
                 }
             };
             if d > grass + stones {
@@ -811,6 +869,28 @@ fn scrub(k: &mut Kit, g: &Ground, lo: Vec2, side: f32, full: &Boxes, own: fn(Vec
                 continue;
             }
             if !free(full, p, 0.12, 0.4) {
+                continue;
+            }
+            if gold && laid.is_none() {
+                // straw, close together; here and there a herb between it
+                if k.v.len() > 65_000 {
+                    return;
+                }
+                let z = (0.70 + 0.65 * dice(s, 45)) * (0.75 + 0.4 * patch);
+                let t = 0.85 + 0.35 * dice(s, 46);
+                let old = dice(s, 49);
+                let slope = g.slope(q.x, q.y);
+                let from = k.t.len();
+                tussock(k, p, (0.46 * z, 0.40 * z), 10, s, slope, [mix(1.0, 1.12, old) * t, mix(0.58, 0.64, old) * t, mix(1.0, 1.15, old) * t]);
+                if dice(s, 50) < 0.45 {
+                    // these are seen from further off too
+                    for t in &mut k.t[from..] {
+                        t.reach = 6;
+                    }
+                }
+                if dice(s, 44) < 0.05 {
+                    herb(k, p, (0.44 * z, 0.80 * z), [8, 9, 10, 15][(old * 3.99) as usize], s, slope, [1.05 * t, 0.62 * t, 1.0 * t]);
+                }
                 continue;
             }
             let c = dice(s, 44);
@@ -853,9 +933,11 @@ pub fn turf(k: &Kit, s: &Spec) -> crate::look::Grow {
     if s.style.dry {
         // nothing grows in the water; the editor has it at any height
         let shore = if swept { s.lakes.first().map_or(f32::MIN, |l| l[0] + 0.12) } else { 0.12 };
-        return Box::new(move |k, g, lo, side| scrub(k, g, lo, side, &full, own, many, grey, (shore, swept)));
+        let gold = s.style.gold;
+        return Box::new(move |k, g, lo, side| scrub(k, g, lo, side, &full, own, many, grey, (shore, swept, gold)));
     }
     let blades = s.style.blades;
+    let wild = s.style.wild;
     Box::new(move |k, g, lo, side| {
         let n = (side * 2.0) as i32;
         let (i0, j0) = ((lo.x * 2.0) as i32, (lo.y * 2.0) as i32);
@@ -912,9 +994,12 @@ pub fn turf(k: &Kit, s: &Spec) -> crate::look::Grow {
                     // as green as the meadow, some of it dry
                     let old = if dice(s, 49) < 0.16 { 0.7 } else { 0.0 };
                     let leaf = [(c[0] / c[1].max(0.02) * 0.80).clamp(0.45, 0.80), 0.74, (c[2] / c[1].max(0.02) * 0.95).clamp(0.35, 0.80)];
+                    // (the leaf they are cut from is yellow, a wild meadow is not)
+                    let leaf = if wild { [leaf[0] * 0.86, 0.60, (leaf[2] * 1.45).min(0.80)] } else { leaf };
+                    let tint = if wild { [(tint[0] * 1.15).min(1.0), tint[1] * 1.12, (tint[2] * 1.7).min(0.95)] } else { tint };
                     let leaf = [0, 1, 2].map(|n| mix(leaf[n], STRAW.1[n], old) * t);
                     tussock(k, p, (0.40 * tall, 0.36 * tall), 13, s, slope, leaf);
-                    if dice(s, 50) < 0.65 {
+                    if dice(s, 50) < if wild { 0.35 } else { 0.65 } {
                         let cell = if patch > 0.80 && dice(s, 51) < 0.3 { 13 } else { [8, 9, 10, 15, 11][(dice(s, 52) * 4.4) as usize] };
                         herb(k, p, (0.46 * tall, 0.80 * tall), cell, s, slope, tint);
                     }

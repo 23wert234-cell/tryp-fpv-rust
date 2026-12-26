@@ -3,8 +3,8 @@ use std::collections::HashMap;
 
 pub const MAPS: [&str; 24] = [
     "QuarryWorks", "AlpineTarn", "WadiTemple", "FrostDam", "CoveTown",
-    "Forges", "ValleyStadium", "Alizol", "CementFactory", "PalosVerdes",
-    "MegaBando", "ParisSeine", "RudersdorfWorks", "ChinaRace", "IronMine",
+    "OldForge", "ValleyStadium", "Alizol", "DryKiln", "PalosVerdes",
+    "RidgeShell", "ParisSeine", "RudersdorfWorks", "ChinaRace", "IronMine",
     "OderPowerhouse", "SpecialBeef", "Fjordland", "BlockWorld", "Landwasser",
     "Etretat", "Petra", "CollegeCampus", "SantaMonica",
 ];
@@ -14,7 +14,7 @@ pub const MAPS: [&str; 24] = [
 /// it is never the same map online, nor in records and ghosts.
 pub const REMADE: &[(&str, &str)] = &[
     ("QuarryValley", "QuarryWorks"), ("Rudersdorf", "RudersdorfWorks"), ("Paris", "ParisSeine"), ("OderTwins", "OderPowerhouse"),
-    ("Luminy", "PalosVerdes"), ("AlpineRide", "AlpineTarn"), ("SanCarlo", "CoveTown"), ("DesertLostTemple", "WadiTemple"), ("WinterMood", "FrostDam"), ("Stadium", "ValleyStadium"),
+    ("Luminy", "PalosVerdes"), ("AlpineRide", "AlpineTarn"), ("SanCarlo", "CoveTown"), ("DesertLostTemple", "WadiTemple"), ("WinterMood", "FrostDam"), ("Forges", "OldForge"), ("CementFactory", "DryKiln"), ("MegaBando", "RidgeShell"), ("Stadium", "ValleyStadium"),
 ];
 
 /// Maps the menus call otherwise than files, servers and records do.

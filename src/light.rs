@@ -342,7 +342,7 @@ fn sky(s: &Scene) -> Sky {
         crate::places::FROST => 0.72,
         _ => 1.0,
     };
-    if matches!(s.pal.world.as_str(), crate::places::QUARRY | crate::places::ALPINE | crate::places::ARENA | crate::places::COVE | crate::places::WADI | crate::places::FROST) {
+    if matches!(s.pal.world.as_str(), crate::places::QUARRY | crate::places::ALPINE | crate::places::ARENA | crate::places::COVE | crate::places::WADI | crate::places::FROST | crate::places::FORGE | crate::places::KILN | crate::places::RIDGE) {
         // its shade is deep and warm by day; at sunset it is that of all maps
         // (look.glsl does the rest)
         let day = (1.0 - low) * (1.0 - low);
@@ -576,8 +576,7 @@ impl Lit {
         // and, as there, without the colour of a brown sky
         let grey = Vec3::splat(l.amb.dot(Vec3::new(0.21, 0.72, 0.07)));
         let fill = match s.pal.world.as_str() {
-            "Forges" => grey * 1.15,
-            "CementFactory" | crate::minigames::arena::YARD => grey * 0.55,
+            crate::minigames::arena::YARD => grey * 0.55,
             crate::places::RUDERSDORF | crate::places::ODER | crate::places::QUARRY => grey * 0.50,
             _ => l.amb * 0.20,
         };
@@ -779,7 +778,7 @@ unsafe fn software() -> bool {
 /// Which scan lies on the ground of the drawn worlds; -1 for none (snow).
 fn soil(world: &str) -> f32 {
     match world {
-        "Alizol" | crate::minigames::arena::LEA | "MegaBando" | "ChinaRace" | "Fjordland" => 5.0,
+        "Alizol" | crate::minigames::arena::LEA | "ChinaRace" | "Fjordland" => 5.0,
         crate::minigames::arena::BOWL => 4.0,
         crate::minigames::arena::DUNES => 8.0,
         crate::places::FROST => -1.0,

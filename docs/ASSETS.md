@@ -98,9 +98,7 @@ Path | Status | Evidence and use
 `assets/ground_alpine.png` | own + CC0 1.0 | main.rs; tools/own_materials.py (ambientCG surfaces below)
 `assets/ground_cement.png` | own + CC0 1.0 | main.rs; tools/own_materials.py (ambientCG surfaces below)
 `assets/ground_chinacourse.png` | own + CC0 1.0 | main.rs; tools/own_materials.py (ambientCG surfaces below)
-`assets/ground_forges.png` | own + CC0 1.0 | main.rs; tools/own_materials.py (ambientCG surfaces below)
 `assets/ground_ironmine.png` | own + CC0 1.0 | main.rs; tools/own_materials.py (ambientCG surfaces below)
-`assets/ground_megabando.png` | own + CC0 1.0 | main.rs; tools/own_materials.py (ambientCG surfaces below)
 `assets/ground_specialbeef.png` | own + CC0 1.0 | main.rs; tools/own_materials.py (ambientCG surfaces below)
 `assets/logo.svg` | own | launcher and website; 1c90c85
 `assets/look/asphalt_c.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_assets.py; list with authors in docs/LOOK.md
@@ -169,6 +167,8 @@ Path | Status | Evidence and use
 `assets/look/low/snow_n.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_snow.py; list with authors in docs/LOOK.md
 `assets/look/low/stone_c.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_more.py; list with authors in docs/LOOK.md
 `assets/look/low/stone_n.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_more.py; list with authors in docs/LOOK.md
+`assets/look/low/straw_c.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_straw.py; list with authors in docs/LOOK.md
+`assets/look/low/straw_n.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_straw.py; list with authors in docs/LOOK.md
 `assets/look/low/stucco_c.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_more.py; list with authors in docs/LOOK.md
 `assets/look/low/stucco_n.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_more.py; list with authors in docs/LOOK.md
 `assets/look/low/tiles_c.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_more.py; list with authors in docs/LOOK.md
@@ -200,6 +200,8 @@ Path | Status | Evidence and use
 `assets/look/snow_n.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_snow.py; list with authors in docs/LOOK.md
 `assets/look/stone_c.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_more.py; list with authors in docs/LOOK.md
 `assets/look/stone_n.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_more.py; list with authors in docs/LOOK.md
+`assets/look/straw_c.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_straw.py; list with authors in docs/LOOK.md
+`assets/look/straw_n.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_straw.py; list with authors in docs/LOOK.md
 `assets/look/stucco_c.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_more.py; list with authors in docs/LOOK.md
 `assets/look/stucco_n.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_more.py; list with authors in docs/LOOK.md
 `assets/look/tiles_c.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_more.py; list with authors in docs/LOOK.md
@@ -240,25 +242,25 @@ Path | Status | Evidence and use
 `assets/previews/AlpineTarn.jpg` | own render; underlying rights: swisstopo open government data | maps.rs; tools/render_maps.sh
 `assets/previews/BlockWorld.jpg` | own render; project block world | maps.rs; tools/render_maps.sh
 `assets/previews/CampusTurf.jpg` | own render of the campus map; rights as `assets/previews/CollegeCampus.jpg` | maps.rs; tools/render_maps.sh
-`assets/previews/CementFactory.jpg` | own render of map from TRYP FPV | maps.rs; tools/render_maps.sh
 `assets/previews/ChinaRace.jpg` | own render of map from TRYP FPV | maps.rs; tools/render_maps.sh
 `assets/previews/CollegeCampus.jpg` | own render; check school permission and survey credits | maps.rs; tools/render_maps.sh
 `assets/previews/CoveTown.jpg` | own render; underlying rights: IGN, Licence Ouverte Etalab 2.0 | maps.rs; tools/render_maps.sh
 `assets/previews/DirtPark.jpg` | own render of own arena | maps.rs; tools/render_maps.sh
 `assets/previews/DriftYard.jpg` | own render of own arena | maps.rs; tools/render_maps.sh
+`assets/previews/DryKiln.jpg` | own render; underlying rights: USGS, public domain | maps.rs; tools/render_maps.sh
 `assets/previews/Etretat.jpg` | own render; underlying rights depend on map | maps.rs; tools/render_maps.sh
 `assets/previews/Fjordland.jpg` | own render; underlying rights depend on map | maps.rs; tools/render_maps.sh
-`assets/previews/Forges.jpg` | own render of map from TRYP FPV | maps.rs; tools/render_maps.sh
 `assets/previews/FrostDam.jpg` | own render; underlying rights: swisstopo open government data | maps.rs; tools/render_maps.sh
 `assets/previews/GoatPasture.jpg` | own render of own arena | maps.rs; tools/render_maps.sh
 `assets/previews/IronMine.jpg` | own render of map from TRYP FPV | maps.rs; tools/render_maps.sh
 `assets/previews/Landwasser.jpg` | own render; underlying rights depend on map | maps.rs; tools/render_maps.sh
-`assets/previews/MegaBando.jpg` | own render of map from TRYP FPV | maps.rs; tools/render_maps.sh
 `assets/previews/OderPowerhouse.jpg` | own render of map from survey data (dl-de/by-2-0, ODbL 1.0, Copernicus) | maps.rs; tools/render_maps.sh
+`assets/previews/OldForge.jpg` | own render; underlying rights: IGN, Licence Ouverte Etalab 2.0 | maps.rs; tools/render_maps.sh
 `assets/previews/PalosVerdes.jpg` | own render of map from public domain survey data | maps.rs; tools/render_maps.sh
 `assets/previews/ParisSeine.jpg` | own render; underlying rights depend on map | maps.rs; tools/render_maps.sh
 `assets/previews/Petra.jpg` | own render; underlying rights depend on map | maps.rs; tools/render_maps.sh
 `assets/previews/QuarryWorks.jpg` | own render; underlying rights: swisstopo open data | maps.rs; tools/render_maps.sh
+`assets/previews/RidgeShell.jpg` | own render; underlying rights: USGS, public domain | maps.rs; tools/render_maps.sh
 `assets/previews/RudersdorfWorks.jpg` | own render; underlying rights depend on map | maps.rs; tools/render_maps.sh
 `assets/previews/SantaMonica.jpg` | own render of map from public domain survey data | maps.rs; tools/render_maps.sh
 `assets/previews/SpecialBeef.jpg` | own render of map from TRYP FPV | maps.rs; tools/render_maps.sh
@@ -291,23 +293,15 @@ Path | Status | Evidence and use
 `assets/surface/stone.jpg` | free licence: CC0 1.0 | facade.rs; https://ambientcg.com/view?id=Bricks112B
 `data/chinacourse_height.f32` | from TRYP FPV (mixed with project additions) | main.rs / map loaders: height grid; README map extraction notes
 `data/gates/Alizol.json` | from TRYP FPV (mixed with project additions) | main.rs / map loaders: race transforms; README map extraction notes
-`data/gates/CementFactory.json` | from TRYP FPV (mixed with project additions) | main.rs / map loaders: race transforms; README map extraction notes
 `data/gates/ChinaRace.json` | from TRYP FPV (mixed with project additions) | main.rs / map loaders: race transforms; README map extraction notes
 `data/gates/IronMine.json` | from TRYP FPV (mixed with project additions) | main.rs / map loaders: race transforms; README map extraction notes
-`data/gates/MegaBando.json` | from TRYP FPV (mixed with project additions) | main.rs / map loaders: race transforms; README map extraction notes
 `data/gates/SpecialBeef.json` | from TRYP FPV (mixed with project additions) | main.rs / map loaders: race transforms; README map extraction notes
 `data/maps/Alizol.json` | from TRYP FPV (mixed with project additions) | main.rs / map loaders: terrain and placements; README map extraction notes
 `data/maps/Alizol_height.f32` | from TRYP FPV (mixed with project additions) | main.rs / map loaders: terrain and placements; README map extraction notes
-`data/maps/CementFactory.json` | from TRYP FPV (mixed with project additions) | main.rs / map loaders: terrain and placements; README map extraction notes
-`data/maps/CementFactory_height.f32` | from TRYP FPV (mixed with project additions) | main.rs / map loaders: terrain and placements; README map extraction notes
 `data/maps/ChinaRace.json` | from TRYP FPV (mixed with project additions) | main.rs / map loaders: terrain and placements; README map extraction notes
 `data/maps/ChinaRace_height.f32` | from TRYP FPV (mixed with project additions) | main.rs / map loaders: terrain and placements; README map extraction notes
-`data/maps/Forges.json` | from TRYP FPV (mixed with project additions) | main.rs / map loaders: terrain and placements; README map extraction notes
-`data/maps/Forges_height.f32` | from TRYP FPV (mixed with project additions) | main.rs / map loaders: terrain and placements; README map extraction notes
 `data/maps/IronMine.json` | from TRYP FPV (mixed with project additions) | main.rs / map loaders: terrain and placements; README map extraction notes
 `data/maps/IronMine_height.f32` | from TRYP FPV (mixed with project additions) | main.rs / map loaders: terrain and placements; README map extraction notes
-`data/maps/MegaBando.json` | from TRYP FPV (mixed with project additions) | main.rs / map loaders: terrain and placements; README map extraction notes
-`data/maps/MegaBando_height.f32` | from TRYP FPV (mixed with project additions) | main.rs / map loaders: terrain and placements; README map extraction notes
 `data/maps/SpecialBeef.json` | from TRYP FPV (mixed with project additions) | main.rs / map loaders: terrain and placements; README map extraction notes
 `data/maps/SpecialBeef_height.f32` | from TRYP FPV (mixed with project additions) | main.rs / map loaders: terrain and placements; README map extraction notes
 `data/places/AlpineTarn.hgt` | free licence: swisstopo open government data | places/; tools/look_land.py; PLACES.md
@@ -337,6 +331,16 @@ Path | Status | Evidence and use
 `data/places/CoveTown_use.hgt` | free licence: IGN, Licence Ouverte Etalab 2.0 | places/; tools/look_land.py; PLACES.md
 `data/places/CoveTown_wide.hgt` | free licence: IGN, Licence Ouverte Etalab 2.0 | places/; tools/look_land.py; PLACES.md
 `data/places/CoveTown_wide.jpg` | free licence: IGN, Licence Ouverte Etalab 2.0 | places/; tools/look_land.py; PLACES.md
+`data/places/DryKiln.hgt` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/DryKiln.jpg` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/DryKiln.json` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/DryKiln.sky` | own, worked out from the map | places/; tools/look_light.py
+`data/places/DryKiln_far.hgt` | free licence: Copernicus DEM | places/; tools/look_land.py; PLACES.md
+`data/places/DryKiln_land.hgt` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/DryKiln_land.jpg` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/DryKiln_light.jpg` | own, worked out from the map | places/; tools/look_light.py
+`data/places/DryKiln_wide.hgt` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/DryKiln_wide.jpg` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
 `data/places/Etretat.hgt` | free licence: Etalab 2.0 | places.rs scenery; PLACES.md
 `data/places/Etretat.json` | free licence: ODbL 1.0 + local surveys | places.rs scenery; PLACES.md
 `data/places/Etretat_far.hgt` | free licence: Copernicus DEM | places.rs scenery; PLACES.md
@@ -357,6 +361,16 @@ Path | Status | Evidence and use
 `data/places/OderPowerhouse.json` | free licence: ODbL 1.0 + dl-de/by-2-0 | places.rs scenery; PLACES.md
 `data/places/OderPowerhouse_bare.hgt` | free licence: dl-de/by-2-0 | places.rs scenery; PLACES.md
 `data/places/OderPowerhouse_far.hgt` | free licence: dl-de/by-2-0 + Copernicus DEM | places.rs scenery; PLACES.md
+`data/places/OldForge.hgt` | free licence: IGN, Licence Ouverte Etalab 2.0 | places/; tools/look_land.py; PLACES.md
+`data/places/OldForge.jpg` | free licence: IGN, Licence Ouverte Etalab 2.0 | places/; tools/look_land.py; PLACES.md
+`data/places/OldForge.json` | free licence: IGN, Licence Ouverte Etalab 2.0 | places/; tools/look_land.py; PLACES.md
+`data/places/OldForge.sky` | own, worked out from the map | places/; tools/look_light.py
+`data/places/OldForge_far.hgt` | free licence: Copernicus DEM | places/; tools/look_land.py; PLACES.md
+`data/places/OldForge_land.hgt` | free licence: IGN, Licence Ouverte Etalab 2.0 | places/; tools/look_land.py; PLACES.md
+`data/places/OldForge_land.jpg` | free licence: IGN, Licence Ouverte Etalab 2.0 | places/; tools/look_land.py; PLACES.md
+`data/places/OldForge_light.jpg` | own, worked out from the map | places/; tools/look_light.py
+`data/places/OldForge_wide.hgt` | free licence: IGN, Licence Ouverte Etalab 2.0 | places/; tools/look_land.py; PLACES.md
+`data/places/OldForge_wide.jpg` | free licence: IGN, Licence Ouverte Etalab 2.0 | places/; tools/look_land.py; PLACES.md
 `data/places/PalosVerdes.hgt` | public domain: USGS 3DEP | places.rs scenery; PLACES.md
 `data/places/PalosVerdes.json` | public domain: USGS 3DEP lidar, NAIP, Census TIGER/Line, own analysis | places.rs scenery; PLACES.md
 `data/places/PalosVerdes_far.hgt` | public domain: USGS 3DEP | places.rs scenery; PLACES.md
@@ -379,6 +393,16 @@ Path | Status | Evidence and use
 `data/places/Quarry_look_light.jpg` | own, worked out from the map | places/quarry.rs; tools/look_light.py
 `data/places/Quarry_look_wide.hgt` | free licence: swisstopo open data | places/quarry.rs; tools/look_data.py; PLACES.md
 `data/places/Quarry_look_wide.jpg` | free licence: swisstopo open data | places/quarry.rs; tools/look_data.py; PLACES.md
+`data/places/RidgeShell.hgt` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/RidgeShell.jpg` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/RidgeShell.json` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/RidgeShell.sky` | own, worked out from the map | places/; tools/look_light.py
+`data/places/RidgeShell_far.hgt` | free licence: Copernicus DEM | places/; tools/look_land.py; PLACES.md
+`data/places/RidgeShell_land.hgt` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/RidgeShell_land.jpg` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/RidgeShell_light.jpg` | own, worked out from the map | places/; tools/look_light.py
+`data/places/RidgeShell_wide.hgt` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/RidgeShell_wide.jpg` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
 `data/places/RudersdorfWorks.hgt` | free licence: dl-de/by-2-0 | places.rs scenery; PLACES.md
 `data/places/RudersdorfWorks.json` | free licence: ODbL 1.0 + local surveys | places.rs scenery; PLACES.md
 `data/places/RudersdorfWorks_bare.hgt` | free licence: dl-de/by-2-0 | places.rs scenery; PLACES.md

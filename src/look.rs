@@ -21,6 +21,9 @@ pub mod sport;
 pub mod town;
 pub mod village;
 pub mod winter;
+pub mod cement;
+pub mod shell;
+pub mod iron;
 
 use kit::{Kit, Mat, MATS};
 #[cfg(not(target_arch = "wasm32"))]
@@ -64,6 +67,10 @@ pub struct Style {
     pub blades: bool,
     /// everything open to the sky lies under snow
     pub snow: bool,
+    /// nobody mows its meadows: straw, clumps and bare spots by turns
+    pub wild: bool,
+    /// (dry) hills of grass gone to straw, bushes only here and there
+    pub gold: bool,
 }
 
 /// Stone, dirt and meadows, leaf trees.
@@ -78,6 +85,8 @@ pub const YARD: Style = Style {
     dry: false,
     blades: false,
     snow: false,
+    wild: false,
+    gold: false,
 };
 /// The same with firs.
 pub const ALPS: Style = Style {
@@ -137,6 +146,46 @@ pub const SANDS: Style = Style {
     ],
     mats: &[Mat::Concrete, Mat::Metal, Mat::Rubber, Mat::Rock, Mat::Props, Mat::Plants, Mat::Stone, Mat::Wood, Mat::Plank, Mat::Plaster],
     ..YARD
+};
+
+/// Works gone to ruin: brick, stone, rusty steel, cinders and weeds.
+pub const WORKS: Style = Style {
+    mats: &[Mat::Concrete, Mat::Sheet, Mat::Metal, Mat::Rubber, Mat::Glass, Mat::Gravel, Mat::Rock, Mat::Props, Mat::Plants, Mat::Stone, Mat::Wood, Mat::Plank, Mat::Plaster, Mat::Brick],
+    plants: "plants_alp",
+    swap: &[
+        STUCCO,
+        // roofs rust in runs, moss sits where water stays
+        (Mat::Sheet, ("SOLID;RUSTY;WEAR 2.0", "sheet_c", "sheet_n", [0.42, 0.667, 0.7, 0.355, 0.12, 1.0, 0.4, 0.45])),
+        // (large vessels, seen from far)
+        (Mat::Metal, ("SOLID;METAL;VARY", "metal_c", "metal_n", [0.7, 0.37, 0.0, 1.0, 0.0, 0.8, 1.2, 0.0])),
+    ],
+    blades: true,
+    wild: true,
+    ..YARD
+};
+
+/// Works in a dry country, in use: pale with dust, sheets sun-bleached.
+pub const KILNS: Style = Style {
+    mats: &[Mat::Concrete, Mat::Sheet, Mat::Metal, Mat::Rubber, Mat::Glass, Mat::Gravel, Mat::Rock, Mat::Props, Mat::Plants, Mat::Plank],
+    pairs: [("straw", 0.46, 0.2777), ("gravel", 0.62, 0.0584), ("asphalt", 0.40, 0.206), ("rock", 0.0, 0.150)],
+    plants: "plants_alp",
+    swap: &[(Mat::Metal, ("SOLID;METAL;VARY", "metal_c", "metal_n", [0.7, 0.37, 0.0, 1.0, 0.35, 0.8, 1.2, 0.0]))],
+    dry: true,
+    gold: true,
+    blades: true,
+    ..YARD
+};
+
+/// Concrete left to the weather: stained, mossy, with blocks and rusty bars.
+pub const SHELLS: Style = Style {
+    mats: &[Mat::Concrete, Mat::Sheet, Mat::Metal, Mat::Rubber, Mat::Glass, Mat::Gravel, Mat::Rock, Mat::Props, Mat::Plants, Mat::Wood, Mat::Plank, Mat::Plaster, Mat::Brick],
+    swap: &[
+        STUCCO,
+        // (no dust on what lies open: it rains there)
+        (Mat::Concrete, ("SOLID;WEAR 1.6", "concrete_c", "concrete_n", [0.33, 0.60, 0.8, 0.86, 0.2, 0.9, 0.6, 1.3])),
+        (Mat::Metal, ("SOLID;METAL;VARY", "metal_c", "metal_n", [0.7, 0.37, 0.0, 1.0, 0.0, 0.8, 1.2, 0.0])),
+    ],
+    ..WORKS
 };
 
 /// Deep winter: snow over all that lies open, ice, cleared roads.
@@ -1179,6 +1228,7 @@ impl Mats {
             // (hue of the scan, turf; -, bumps, reflections)
             let (set, p) = match k as u8 {
                 CLIFF => ("GROUND;CLIFF", [1.144, 0.967, 0.835, 0.0, 0.0, 1.1, 0.5, 0.0]),
+                GRASS if style.gold => ("GROUND;WEAR 5.0", [1.03, 1.0, 0.90, 1.0, 0.0, 1.0, 0.3, 0.0]),
                 GRASS => ("GROUND;WEAR 5.0", [1.106, 0.994, 0.809, 1.0, 0.0, 1.0, 0.3, 0.0]),
                 GRAVEL => ("GROUND;WEAR 6.0", [1.010, 1.002, 0.971, 0.0, 0.0, 1.0, 0.6, 0.0]),
                 _ => ("GROUND;WEAR 0.0", [1.010, 1.002, 0.971, 0.0, 0.0, 1.0, 0.6, 0.0]),
@@ -1602,6 +1652,9 @@ pub fn draw(cam: Vec3, reach: f32, l: &places::Light, lit: &crate::light::Lit, s
                 for (n, v) in lights {
                     m.set_uniform(n, v);
                 }
+            } else {
+                // (what was drawn last leaves its uniforms behind: the sun of one tree)
+                m.set_uniform("Wood", Vec4::ZERO);
             }
             if set == 1 {
                 lit.apply(m);

@@ -18,6 +18,9 @@ pub use custom::set as set_custom;
 mod cove;
 mod wadi;
 mod frost;
+mod forge;
+mod kiln;
+mod ridge;
 mod etretat;
 mod landwasser;
 mod paris;
@@ -46,8 +49,11 @@ pub const ARENA: &str = "ValleyStadium";
 pub const COVE: &str = "CoveTown";
 pub const WADI: &str = "WadiTemple";
 pub const FROST: &str = "FrostDam";
+pub const FORGE: &str = "OldForge";
+pub const KILN: &str = "DryKiln";
+pub const RIDGE: &str = "RidgeShell";
 pub const ODER: &str = "OderPowerhouse";
-pub const WORLDS: [&str; 15] = [LANDWASSER, ETRETAT, PETRA, RUDERSDORF, CAMPUS, PARIS, ODER, QUARRY, SANTA_MONICA, PALOS_VERDES, ALPINE, ARENA, COVE, WADI, FROST];
+pub const WORLDS: [&str; 18] = [LANDWASSER, ETRETAT, PETRA, RUDERSDORF, CAMPUS, PARIS, ODER, QUARRY, SANTA_MONICA, PALOS_VERDES, ALPINE, ARENA, COVE, WADI, FROST, FORGE, KILN, RIDGE];
 
 /// The map somebody made with the editor (`custom::set`).
 pub const CUSTOM: &str = "Custom";
@@ -67,6 +73,9 @@ pub fn modern(world: &str) -> Option<(&'static str, &'static look::Style)> {
         COVE => Some((COVE, &look::HARBOR)),
         WADI => Some((WADI, &look::SANDS)),
         FROST => Some((FROST, &look::SNOWS)),
+        FORGE => Some((FORGE, &look::WORKS)),
+        KILN => Some((KILN, &look::KILNS)),
+        RIDGE => Some((RIDGE, &look::SHELLS)),
         _ => None,
     }
 }
@@ -1328,6 +1337,9 @@ pub fn plan(world: &str) -> Plan {
         12 => cove::plan(),
         13 => wadi::plan(),
         14 => frost::plan(),
+        15 => forge::plan(),
+        16 => kiln::plan(),
+        17 => ridge::plan(),
         _ => custom::plan(),
     }
 }
@@ -2461,6 +2473,9 @@ fn courses(world: &str) -> &'static [Course] {
         COVE => cove::COURSES,
         WADI => wadi::COURSES,
         FROST => frost::COURSES,
+        FORGE => forge::COURSES,
+        KILN => kiln::COURSES,
+        RIDGE => ridge::COURSES,
         PARIS => &[("Paris_TowerDive", paris::DIVE), ("Paris_SeineBridges", paris::SEINE), ("Paris_ChampDeMars", paris::MARS), ("Paris_Rooftops", paris::ROOFS)],
         _ => &[],
     }
@@ -2476,6 +2491,9 @@ pub fn routes(world: &str, g: &dyn Fn(f32, f32) -> f32) -> Option<(Vec<route::Ro
         COVE => Some(cove::routes(g)),
         WADI => Some(wadi::routes(g)),
         FROST => Some(frost::routes(g)),
+        FORGE => Some(forge::routes(g)),
+        KILN => Some(kiln::routes(g)),
+        RIDGE => Some(ridge::routes(g)),
         _ => None,
     }
 }
@@ -2519,6 +2537,9 @@ pub fn colors(world: &str) -> Option<([f32; 3], [f32; 3], [f32; 3])> {
         COVE => ([0.26, 0.52, 0.87], [0.62, 0.55, 0.42], [0.60, 0.54, 0.47]),
         WADI => ([0.30, 0.54, 0.84], [0.82, 0.73, 0.57], [0.80, 0.70, 0.54]),
         FROST => ([0.26, 0.49, 0.84], [0.86, 0.89, 0.94], [0.56, 0.57, 0.60]),
+        FORGE => ([0.32, 0.53, 0.83], [0.48, 0.50, 0.36], [0.52, 0.48, 0.45]),
+        KILN => ([0.30, 0.52, 0.85], [0.66, 0.58, 0.40], [0.66, 0.60, 0.50]),
+        RIDGE => ([0.30, 0.51, 0.82], [0.44, 0.50, 0.32], [0.54, 0.50, 0.44]),
         PARIS => ([0.34, 0.54, 0.84], [0.50, 0.58, 0.36], [0.72, 0.69, 0.62]),
         PALOS_VERDES => ([0.27, 0.51, 0.86], [0.44, 0.56, 0.32], [0.72, 0.62, 0.46]),
         SANTA_MONICA => ([0.28, 0.52, 0.86], [0.50, 0.58, 0.36], [0.72, 0.69, 0.62]),
@@ -2554,6 +2575,11 @@ pub fn sun(world: &str) -> Option<Vec3> {
         WADI => (44.0, 0.74, 0.60),
         // early afternoon in winter: low over the left side of the valley
         FROST => (31.0, -0.62, 0.78),
+        // forenoon: on the furnaces and the gates of the halls
+        FORGE => (38.0, 0.97, 0.08),
+        // afternoon: along the kiln, into the quarry
+        KILN => (44.0, -0.72, 0.69),
+        RIDGE => (41.0, 0.55, 0.72),
         // afternoon, from beyond the left bank
         PARIS => (42.0, -0.74, 0.62),
         CUSTOM => (42.0, -0.66, 0.60),
@@ -2580,6 +2606,9 @@ pub fn fog(world: &str) -> Option<(f32, f32)> {
         COVE => Some((480.0, 7600.0)),
         WADI => Some((420.0, 7000.0)),
         FROST => Some((380.0, 6600.0)),
+        FORGE => Some((360.0, 5600.0)),
+        KILN => Some((420.0, 7600.0)),
+        RIDGE => Some((380.0, 6200.0)),
         _ => None,
     }
 }
@@ -4193,7 +4222,7 @@ mod tests {
             }
             let (_, t, marks, pad, yaw) = enter(w);
             set_active_pad(pad, yaw);
-            assert_eq!(marks.len(), if w == ETRETAT || w == PARIS || w == PALOS_VERDES || w == ALPINE || w == COVE || w == WADI { 1 } else if w == RUDERSDORF { 3 } else if w == ODER { 8 } else if w == ARENA { 9 } else { 0 });
+            assert_eq!(marks.len(), if w == ETRETAT || w == PARIS || w == PALOS_VERDES || w == ALPINE || w == COVE || w == WADI || w == FORGE { 1 } else if w == RUDERSDORF { 3 } else if w == ODER { 8 } else if w == ARENA { 9 } else { 0 });
             assert_eq!(water_rects(&marks).len(), marks.len(), "{w}: too little blue to count as water");
             assert!(t.h.iter().all(|h| h.is_finite()));
             let p = ACTIVE.with(|a| a.borrow().clone()).unwrap();
@@ -4432,6 +4461,9 @@ mod tests {
                 COVE => cove::probes(),
                 WADI => wadi::probes(),
                 FROST => frost::probes(),
+                FORGE => forge::probes(),
+                KILN => kiln::probes(),
+                RIDGE => ridge::probes(),
                 _ => campus::probes(),
             };
             for (a, b) in open {
@@ -4474,6 +4506,7 @@ mod tests {
                     || (p.kind == 5 && (y < 0.3 || p.plan.shape.dust(a.x, a.y).is_none_or(|d| d < 0.08) || a.distance(vec2(0.0, -150.0)) < 95.0))
                     // (not through halls: only a few points of a round are looked at)
                     || ((p.kind == 3 || WORLDS[p.kind] == COVE) && (y < 1.0 || p.tris.hit(q + Vec3::Y * 1.2, Vec3::new(b.x, z + 1.2, b.y)).is_some() || p.tris.below(a.x, a.y, 1e6, true).is_some_and(|t| t > y + 0.5)))
+                    || (WORLDS[p.kind] == FORGE || WORLDS[p.kind] == KILN || WORLDS[p.kind] == RIDGE) && (p.tris.hit(q + Vec3::Y * 1.2, Vec3::new(b.x, z + 1.2, b.y)).is_some() || p.tris.below(a.x, a.y, 1e6, true).is_some_and(|t| t > y + 0.5))
                     || trees && p.plan.trees.iter().any(|t| vec2(t.0.x, t.0.z).distance(a) < t.1 * 0.7 + 1.0)
             })
         })
