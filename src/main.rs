@@ -14983,6 +14983,9 @@ async fn main() {
             let confirm =
                 is_key_pressed(KeyCode::Enter) || is_key_pressed(KeyCode::Space);
             cal_sel = touch::row().filter(|_| cal_phase == 1).unwrap_or(cal_sel);
+            // a click belongs to the page it was made on: CONFIRM lies where
+            // DONE was
+            let bars = cal_phase == 3;
             // every axis is recorded for the whole calibration walk so
             // nothing the user moves is ever lost
             if cal_phase == 2 || cal_phase == 3 {
@@ -15048,7 +15051,7 @@ async fn main() {
                     cal_phase = 3;
                 }
             }
-            if cal_phase == 3 {
+            if bars {
                 // the original dialog: live bars, no prompts, no timer.
                 // L toggles the LIMIT THROTTLE checkbox like the original.
                 if is_key_pressed(KeyCode::L) {
