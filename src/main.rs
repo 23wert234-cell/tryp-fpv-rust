@@ -15095,9 +15095,8 @@ async fn main() {
                 cal_phase -= 1;
                 cal_lo = [f32::MAX; 8];
                 cal_hi = [f32::MIN; 8];
-                if cal_phase < 2 {
-                    chk_reset!();
-                }
+                // (the arrows start over too)
+                chk_reset!();
             }
             // ESC on the first screen is SKIP: never a dead end (#229)
             if cal_phase == 1 && is_key_pressed(KeyCode::Escape) || touch::did("cancel") {
