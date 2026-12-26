@@ -15192,6 +15192,14 @@ async fn main() {
             while get_char_pressed().is_some() {}
         }
         updates.frame();
+        // when the window is closed, the map that is built in it is saved first
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            if shelf.edit.is_some() { prevent_quit() } else { allow_quit() }
+            if is_quit_requested() && shelf.may_go() {
+                miniquad::window::order_quit();
+            }
+        }
         if menu {
             updates.quiet_check(set_update_check && !light::benching());
         }

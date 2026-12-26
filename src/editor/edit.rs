@@ -385,9 +385,12 @@ impl Edit {
     }
 
     fn touched(&mut self) {
-        (self.unsaved, self.faults_old) = (true, true);
-        self.changed = Some(get_time());
-        self.dark = self.changed;
+        (self.unsaved, self.faults_old, self.lost) = (true, true, false);
+        let now = get_time();
+        // (the first change not yet saved, or somebody who builds without a
+        // break would have nothing on the disk)
+        self.changed.get_or_insert(now);
+        self.dark = Some(now);
     }
 
     fn redraw(&mut self, t: Touched) {
