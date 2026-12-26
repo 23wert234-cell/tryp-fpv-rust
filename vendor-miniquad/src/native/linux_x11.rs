@@ -232,7 +232,7 @@ impl X11Display {
             30 => {
                 // // some other app is waiting for clibpoard content
                 // // need to make appropriate XSelectionEvent - response for this request
-                // // only UTF8_STRING request is actually supported
+                // // TARGETS and UTF8_STRING are supported
                 clipboard::respond_to_clipboard_request(&mut self.libx11, self.display, event);
             }
             // SelectionClear
