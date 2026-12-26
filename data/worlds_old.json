@@ -15,5 +15,14 @@
   "challenges": [],
   "spots": [],
   "challenge_targets": {}
+ },
+ {
+  "world": "MegaBando",
+  "races": [
+   "Megabando"
+  ],
+  "challenges": [],
+  "spots": [],
+  "challenge_targets": {}
  }
 ]

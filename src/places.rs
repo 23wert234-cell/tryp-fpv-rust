@@ -20,6 +20,7 @@ mod wadi;
 mod frost;
 mod forge;
 mod kiln;
+mod ridge;
 mod etretat;
 mod landwasser;
 mod paris;
@@ -50,8 +51,9 @@ pub const WADI: &str = "WadiTemple";
 pub const FROST: &str = "FrostDam";
 pub const FORGE: &str = "OldForge";
 pub const KILN: &str = "DryKiln";
+pub const RIDGE: &str = "RidgeShell";
 pub const ODER: &str = "OderPowerhouse";
-pub const WORLDS: [&str; 17] = [LANDWASSER, ETRETAT, PETRA, RUDERSDORF, CAMPUS, PARIS, ODER, QUARRY, SANTA_MONICA, PALOS_VERDES, ALPINE, ARENA, COVE, WADI, FROST, FORGE, KILN];
+pub const WORLDS: [&str; 18] = [LANDWASSER, ETRETAT, PETRA, RUDERSDORF, CAMPUS, PARIS, ODER, QUARRY, SANTA_MONICA, PALOS_VERDES, ALPINE, ARENA, COVE, WADI, FROST, FORGE, KILN, RIDGE];
 
 /// The map somebody made with the editor (`custom::set`).
 pub const CUSTOM: &str = "Custom";
@@ -73,6 +75,7 @@ pub fn modern(world: &str) -> Option<(&'static str, &'static look::Style)> {
         FROST => Some((FROST, &look::SNOWS)),
         FORGE => Some((FORGE, &look::WORKS)),
         KILN => Some((KILN, &look::KILNS)),
+        RIDGE => Some((RIDGE, &look::SHELLS)),
         _ => None,
     }
 }
@@ -1336,6 +1339,7 @@ pub fn plan(world: &str) -> Plan {
         14 => frost::plan(),
         15 => forge::plan(),
         16 => kiln::plan(),
+        17 => ridge::plan(),
         _ => custom::plan(),
     }
 }
@@ -2471,6 +2475,7 @@ fn courses(world: &str) -> &'static [Course] {
         FROST => frost::COURSES,
         FORGE => forge::COURSES,
         KILN => kiln::COURSES,
+        RIDGE => ridge::COURSES,
         PARIS => &[("Paris_TowerDive", paris::DIVE), ("Paris_SeineBridges", paris::SEINE), ("Paris_ChampDeMars", paris::MARS), ("Paris_Rooftops", paris::ROOFS)],
         _ => &[],
     }
@@ -2488,6 +2493,7 @@ pub fn routes(world: &str, g: &dyn Fn(f32, f32) -> f32) -> Option<(Vec<route::Ro
         FROST => Some(frost::routes(g)),
         FORGE => Some(forge::routes(g)),
         KILN => Some(kiln::routes(g)),
+        RIDGE => Some(ridge::routes(g)),
         _ => None,
     }
 }
@@ -2533,6 +2539,7 @@ pub fn colors(world: &str) -> Option<([f32; 3], [f32; 3], [f32; 3])> {
         FROST => ([0.26, 0.49, 0.84], [0.86, 0.89, 0.94], [0.56, 0.57, 0.60]),
         FORGE => ([0.32, 0.53, 0.83], [0.48, 0.50, 0.36], [0.52, 0.48, 0.45]),
         KILN => ([0.30, 0.52, 0.85], [0.66, 0.58, 0.40], [0.66, 0.60, 0.50]),
+        RIDGE => ([0.30, 0.51, 0.82], [0.44, 0.50, 0.32], [0.54, 0.50, 0.44]),
         PARIS => ([0.34, 0.54, 0.84], [0.50, 0.58, 0.36], [0.72, 0.69, 0.62]),
         PALOS_VERDES => ([0.27, 0.51, 0.86], [0.44, 0.56, 0.32], [0.72, 0.62, 0.46]),
         SANTA_MONICA => ([0.28, 0.52, 0.86], [0.50, 0.58, 0.36], [0.72, 0.69, 0.62]),
@@ -2572,6 +2579,7 @@ pub fn sun(world: &str) -> Option<Vec3> {
         FORGE => (38.0, 0.97, 0.08),
         // afternoon: along the kiln, into the quarry
         KILN => (44.0, -0.72, 0.69),
+        RIDGE => (41.0, 0.55, 0.72),
         // afternoon, from beyond the left bank
         PARIS => (42.0, -0.74, 0.62),
         CUSTOM => (42.0, -0.66, 0.60),
@@ -2600,6 +2608,7 @@ pub fn fog(world: &str) -> Option<(f32, f32)> {
         FROST => Some((380.0, 6600.0)),
         FORGE => Some((360.0, 5600.0)),
         KILN => Some((420.0, 7600.0)),
+        RIDGE => Some((380.0, 6200.0)),
         _ => None,
     }
 }
@@ -4454,6 +4463,7 @@ mod tests {
                 FROST => frost::probes(),
                 FORGE => forge::probes(),
                 KILN => kiln::probes(),
+                RIDGE => ridge::probes(),
                 _ => campus::probes(),
             };
             for (a, b) in open {
@@ -4496,7 +4506,7 @@ mod tests {
                     || (p.kind == 5 && (y < 0.3 || p.plan.shape.dust(a.x, a.y).is_none_or(|d| d < 0.08) || a.distance(vec2(0.0, -150.0)) < 95.0))
                     // (not through halls: only a few points of a round are looked at)
                     || ((p.kind == 3 || WORLDS[p.kind] == COVE) && (y < 1.0 || p.tris.hit(q + Vec3::Y * 1.2, Vec3::new(b.x, z + 1.2, b.y)).is_some() || p.tris.below(a.x, a.y, 1e6, true).is_some_and(|t| t > y + 0.5)))
-                    || (WORLDS[p.kind] == FORGE || WORLDS[p.kind] == KILN) && (p.tris.hit(q + Vec3::Y * 1.2, Vec3::new(b.x, z + 1.2, b.y)).is_some() || p.tris.below(a.x, a.y, 1e6, true).is_some_and(|t| t > y + 0.5))
+                    || (WORLDS[p.kind] == FORGE || WORLDS[p.kind] == KILN || WORLDS[p.kind] == RIDGE) && (p.tris.hit(q + Vec3::Y * 1.2, Vec3::new(b.x, z + 1.2, b.y)).is_some() || p.tris.below(a.x, a.y, 1e6, true).is_some_and(|t| t > y + 0.5))
                     || trees && p.plan.trees.iter().any(|t| vec2(t.0.x, t.0.z).distance(a) < t.1 * 0.7 + 1.0)
             })
         })

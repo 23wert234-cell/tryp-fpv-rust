@@ -22,6 +22,7 @@ pub mod town;
 pub mod village;
 pub mod winter;
 pub mod cement;
+pub mod shell;
 pub mod iron;
 
 use kit::{Kit, Mat, MATS};
@@ -173,6 +174,18 @@ pub const KILNS: Style = Style {
     gold: true,
     blades: true,
     ..YARD
+};
+
+/// Concrete left to the weather: stained, mossy, with blocks and rusty bars.
+pub const SHELLS: Style = Style {
+    mats: &[Mat::Concrete, Mat::Sheet, Mat::Metal, Mat::Rubber, Mat::Glass, Mat::Gravel, Mat::Rock, Mat::Props, Mat::Plants, Mat::Wood, Mat::Plank, Mat::Plaster, Mat::Brick],
+    swap: &[
+        STUCCO,
+        // (no dust on what lies open: it rains there)
+        (Mat::Concrete, ("SOLID;WEAR 1.6", "concrete_c", "concrete_n", [0.33, 0.60, 0.8, 0.86, 0.2, 0.9, 0.6, 1.3])),
+        (Mat::Metal, ("SOLID;METAL;VARY", "metal_c", "metal_n", [0.7, 0.37, 0.0, 1.0, 0.0, 0.8, 1.2, 0.0])),
+    ],
+    ..WORKS
 };
 
 /// Deep winter: snow over all that lies open, ice, cleared roads.

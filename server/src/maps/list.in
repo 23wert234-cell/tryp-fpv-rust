@@ -9,7 +9,7 @@
     ("Alizol", include_bytes!("Alizol.bin")),
     ("DryKiln", include_bytes!("DryKiln.bin")),
     ("PalosVerdes", include_bytes!("PalosVerdes.bin")),
-    ("MegaBando", include_bytes!("MegaBando.bin")),
+    ("RidgeShell", include_bytes!("RidgeShell.bin")),
     ("ParisSeine", include_bytes!("ParisSeine.bin")),
     ("RudersdorfWorks", include_bytes!("RudersdorfWorks.bin")),
     ("ChinaRace", include_bytes!("ChinaRace.bin")),

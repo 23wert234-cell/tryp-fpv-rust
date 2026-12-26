@@ -405,6 +405,16 @@ Path | Status | Evidence and use
 `data/places/Quarry_look_light.jpg` | own, worked out from the map | places/quarry.rs; tools/look_light.py
 `data/places/Quarry_look_wide.hgt` | free licence: swisstopo open data | places/quarry.rs; tools/look_data.py; PLACES.md
 `data/places/Quarry_look_wide.jpg` | free licence: swisstopo open data | places/quarry.rs; tools/look_data.py; PLACES.md
+`data/places/RidgeShell.hgt` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/RidgeShell.jpg` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/RidgeShell.json` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/RidgeShell.sky` | own, worked out from the map | places/; tools/look_light.py
+`data/places/RidgeShell_far.hgt` | free licence: Copernicus DEM | places/; tools/look_land.py; PLACES.md
+`data/places/RidgeShell_land.hgt` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/RidgeShell_land.jpg` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/RidgeShell_light.jpg` | own, worked out from the map | places/; tools/look_light.py
+`data/places/RidgeShell_wide.hgt` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/RidgeShell_wide.jpg` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
 `data/places/RudersdorfWorks.hgt` | free licence: dl-de/by-2-0 | places.rs scenery; PLACES.md
 `data/places/RudersdorfWorks.json` | free licence: ODbL 1.0 + local surveys | places.rs scenery; PLACES.md
 `data/places/RudersdorfWorks_bare.hgt` | free licence: dl-de/by-2-0 | places.rs scenery; PLACES.md

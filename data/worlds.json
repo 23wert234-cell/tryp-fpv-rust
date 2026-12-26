@@ -393,13 +393,53 @@
   "challenge_targets": {}
  },
  {
-  "world": "MegaBando",
+  "world": "RidgeShell",
   "races": [
-   "Megabando"
+   "RoughcastRally",
+   "HalfBuiltHustle",
+   "BridgeToNowhere",
+   "TopStorey"
   ],
-  "challenges": [],
-  "spots": [],
-  "challenge_targets": {}
+  "challenges": [
+   "CorridorWest",
+   "LobbyCheckIn",
+   "DeepEnd",
+   "SkyLobby",
+   "LevelTwoPlease",
+   "ParkingFine",
+   "CraneOperator",
+   "WaterTowerWaltz",
+   "UnderTheDeck",
+   "GroundFloorTour",
+   "ServiceEntrance",
+   "InspectionRound"
+  ],
+  "spots": [
+   "Spots_RS_Tower",
+   "Spots_RS_Lobby",
+   "Spots_RS_WestWing",
+   "Spots_RS_BrokenWing",
+   "Spots_RS_PoolHall",
+   "Spots_RS_ParkingDeck",
+   "Spots_RS_Bridge",
+   "Spots_RS_Ravine",
+   "Spots_RS_Crane",
+   "Spots_RS_WaterTower"
+  ],
+  "challenge_targets": {
+   "CorridorWest": 24.5,
+   "LobbyCheckIn": 40,
+   "DeepEnd": 45.5,
+   "SkyLobby": 76.5,
+   "LevelTwoPlease": 61,
+   "ParkingFine": 70.5,
+   "CraneOperator": 81,
+   "WaterTowerWaltz": 89.5,
+   "UnderTheDeck": 83.5,
+   "GroundFloorTour": 80.5,
+   "ServiceEntrance": 59,
+   "InspectionRound": 83.5
+  }
  },
  {
   "world": "RudersdorfWorks",

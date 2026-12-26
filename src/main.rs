@@ -1187,7 +1187,7 @@ fn ground_tile_m(world: &str) -> f32 {
 /// "QuarryWorks" -> "QUARRY VALLEY" for menu display
 /// The freestyle side of the map split: the four spot maps plus the
 /// real-location worlds. Everything else is a race circuit.
-const FREE_WORLDS: [&str; 18] = [
+const FREE_WORLDS: [&str; 19] = [
     "Fjordland",
     voxel::WORLD,
     places::LANDWASSER,
@@ -1206,6 +1206,7 @@ const FREE_WORLDS: [&str; 18] = [
     places::FROST,
     places::FORGE,
     places::KILN,
+    places::RIDGE,
 ];
 fn is_free(world: &str) -> bool {
     FREE_WORLDS.contains(&world)
@@ -19433,7 +19434,7 @@ async fn main() {
                 60
             } else if cur_pal.world == "MegaBando" {
                 70
-            } else if set_post >= 1 && !set_night && matches!(cur_pal.world.as_str(), places::COVE | places::ALPINE | places::QUARRY | places::WADI | places::FROST | places::FORGE | places::KILN) {
+            } else if set_post >= 1 && !set_night && matches!(cur_pal.world.as_str(), places::COVE | places::ALPINE | places::QUARRY | places::WADI | places::FROST | places::FORGE | places::KILN | places::RIDGE) {
                 25 * set_post
             } else {
                 0
@@ -19540,7 +19541,7 @@ async fn main() {
                         );
                     } else if cur_pal.world == places::FROST {
                         draw_rectangle(p[0], p[1], p[3], p[3], Color::new(1.0, 1.0, 1.0, 0.65));
-                    } else if set_post >= 1 && !set_night && matches!(cur_pal.world.as_str(), places::COVE | places::ALPINE | places::QUARRY | places::WADI | places::FROST | places::FORGE | places::KILN) {
+                    } else if set_post >= 1 && !set_night && matches!(cur_pal.world.as_str(), places::COVE | places::ALPINE | places::QUARRY | places::WADI | places::FROST | places::FORGE | places::KILN | places::RIDGE) {
                         let c = Color::new(0.45 + 0.35 * (p[2] * 3.0).fract(), 0.68, 0.25, 0.38);
                         draw_rectangle(p[0], p[1], 3.5 + p[3] * 1.5, 2.0, c);
                     } else {
@@ -24400,7 +24401,7 @@ mod all_worlds_identity_tests {
             }
         }
         // (one less with every map that is made anew)
-        assert_eq!(real_count, 5);
+        assert_eq!(real_count, 4);
         assert!(real_ue5_gate_courses >= 5);
     }
 
