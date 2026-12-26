@@ -4655,6 +4655,24 @@ fn chan_sign(slot: usize) -> f32 {
         1 => 1.0,  // roll
         _ => -1.0, // pitch, yaw, throttle
     }
+/// The range of an axis that went from `lo` to `hi` and rested at `rest`; None
+/// if it did not move. A stick that springs back and was only pushed to one
+/// side (as the arrows ask for) goes as far to the other: taken as it is, the
+/// middle of what was seen would be the centre, and the stick at rest full on.
+fn swept(lo: f32, hi: f32, rest: f32) -> Option<AxisCal> {
+    if hi - lo <= 1.0 {
+        return None;
+    }
+    let (down, up) = (rest - lo, hi - rest);
+    let one_side = down.min(up) < 0.25 * down.max(up);
+    // (a throttle that stays where it is put rests far from the middle)
+    let springs = rest.abs() < 0.15 * (hi - lo);
+    Some(if one_side && springs {
+        let far = down.max(up);
+        AxisCal { min: rest - far, max: rest + far }
+    } else {
+        AxisCal { min: lo, max: hi }
+    })
 }
 
 fn norm_ch(slot: usize, raw: i16) -> f32 {
@@ -14047,8 +14065,8 @@ async fn main() {
             let mut ch = [AxisCal { min: 0.0, max: 0.0 }; 4];
             for (i, &a) in axes.iter().enumerate() {
                 let pr = PAD_RANGE.lock().unwrap()[a];
-                ch[i] = if cal_hi[a] - cal_lo[a] > 1.0 {
-                    AxisCal { min: cal_lo[a], max: cal_hi[a] }
+                ch[i] = if let Some(c) = swept(cal_lo[a], cal_hi[a], cal_rest[a]) {
+                    c
                 } else if pr > 1.0 {
                     // joydev axes are centred: -range..+range (min 0 put
                     // the centre of a never-walked axis at half travel)
@@ -22621,6 +22639,24 @@ mod input_tests {
         assert!(shape_dz(0.07, 0.3, 0.03) > 0.0);
         assert!((shape_dz(1.0, 0.3, 0.15) - 1.0).abs() < 1e-6);
         assert!((shape_dz(-1.0, 0.0, 0.0) + 1.0).abs() < 1e-6);
+    }
+
+    /// Whoever follows the arrows (up, right) and goes on without circling
+    /// the sticks has shown one side of each only.
+    #[test]
+    fn a_stick_seen_on_one_side_only_still_rests_in_the_middle() {
+        let at_rest = |c: AxisCal, rest: f32| (rest - (c.max + c.min) / 2.0) / ((c.max - c.min) / 2.0);
+        let c = swept(-300.0, 32_767.0, 200.0).unwrap();
+        assert!(at_rest(c, 200.0).abs() < 1e-3 && c.max == 32_767.0, "{:?}", (c.min, c.max));
+        let c = swept(-32_767.0, 0.0, 0.0).unwrap();
+        assert!(at_rest(c, 0.0).abs() < 1e-3 && c.min == -32_767.0);
+        // a real sweep is taken as it is, also of a radio of little travel
+        // whose throttle rests at the bottom
+        for (lo, hi, rest) in [(-30_000.0, 32_000.0, 500.0), (-8191.0, 8191.0, -8191.0), (-32_767.0, 32_767.0, -32_000.0)] {
+            let c = swept(lo, hi, rest).unwrap();
+            assert_eq!((c.min, c.max), (lo, hi));
+        }
+        assert!(swept(f32::MAX, f32::MIN, 0.0).is_none() && swept(5.0, 5.5, 5.0).is_none());
     }
 
     #[test]
