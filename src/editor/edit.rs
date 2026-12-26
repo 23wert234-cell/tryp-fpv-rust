@@ -814,9 +814,15 @@ impl Edit {
         self.sel.iter().map(|&i| self.map.objects[i]).collect()
     }
 
+    fn drop_gate(&mut self, i: usize) {
+        self.map.gates.remove(i);
+        // (still held, the next one would jump to the pointer)
+        self.drag = Drag::None;
+    }
+
     fn delete(&mut self) {
         if let Some(i) = self.gate.take() {
-            self.map.gates.remove(i);
+            self.drop_gate(i);
             self.gates_new = true;
             self.done("DELETE A GATE");
         } else if !self.sel.is_empty() {
@@ -2177,6 +2183,15 @@ mod tests {
         assert!(e.may_go(), "nobody is kept in the editor");
         std::fs::remove_file(dir.join("custom_maps")).unwrap();
         assert!(e.may_go() && !e.unsaved);
+    }
+
+    #[test]
+    fn a_gate_deleted_in_the_hand_leaves_the_next_one_alone() {
+        let mut e = Edit::open(String::new(), Map::new(0, Default::default()));
+        e.map.gates = vec![gate(0, 0), gate(0, 40)];
+        e.drag = Drag::Gate(0);
+        e.drop_gate(0);
+        assert!(e.map.gates.len() == 1 && !matches!(e.drag, Drag::Gate(_)));
     }
 
     fn gate(x: i32, z: i32) -> Spot {
