@@ -78,6 +78,10 @@ fn pit(q: Vec2) -> f32 {
 /// benches.
 fn cap(p: Vec2) -> f32 {
     let q = uw(p);
+    // (far off nothing is dug)
+    if off(q, (170.0, -112.0), 160.0, 160.0) > 0.0 {
+        return f32::MAX;
+    }
     let wall = if q.x < EDGE + 0.4 && q.x > 100.0 {
         let e = (-125.0 - q.y).max(q.y + 97.0).max(138.0 - q.x).max(0.0);
         YARD + e * 0.55
@@ -106,6 +110,9 @@ fn heap(q: Vec2) -> f32 {
         let d = (q - vec2(*u, *w)).abs();
         // a ridge with round ends, as steep as stone lies
         let e = (vec2((d.x - (a - b).max(0.0)).max(0.0), d.y).length() / b).min(1.0);
+        if e >= 1.0 {
+            return 0.0;
+        }
         let r = 0.10 * noise2(q.x / 2.6, q.y / 2.6, 61.0) + 0.05 * noise2(q.x / 0.8, q.y / 0.8, 62.0);
         (h * (1.0 - e + r * smooth(1.0, 0.8, e))).max(0.0)
     }).fold(0.0, f32::max)
@@ -113,6 +120,9 @@ fn heap(q: Vec2) -> f32 {
 
 fn dig(p: Vec2) -> f32 {
     let q = uw(p);
+    if off(q, (62.0, -56.0), 101.0, 53.0) > 0.0 {
+        return -heap(q);
+    }
     let (out, o) = road(q);
     let rut = if out < 0.0 { 0.045 * smooth(0.6, 0.15, (o.abs() - 1.1).abs()) * smooth(0.0, -0.7, out) } else { 0.0 };
     let rough = if yard(q) < 0.0 { 0.06 * (0.5 + noise2(q.x / 3.4, q.y / 3.4, 25.0)).max(0.0) } else { 0.0 };
@@ -153,6 +163,9 @@ fn blend(a: [f32; 3], b: [f32; 3], t: f32) -> [f32; 3] {
 
 fn own(p: Vec2) -> Option<Own> {
     let q = uw(p);
+    if yard(q) > 8.0 && off(q, (196.0, -140.0), 90.0, 80.0) > 0.0 {
+        return None;
+    }
     let n = |a: f32, k: f32| noise2(p.x / a, p.y / a, k);
     let rough = 0.6 * n(1.8, 31.0) + 0.3 * n(0.6, 32.0);
     // heaps: pale stone, coarse and fine by turns, runs down their sides
