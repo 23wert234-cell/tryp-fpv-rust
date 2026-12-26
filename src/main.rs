@@ -3607,25 +3607,22 @@ fn migrate_opts(v: &mut serde_json::Value) -> Option<(Opts, Vec<String>)> {
 }
 
 fn load_opts() -> Option<Opts> {
-    for p in data_paths("options.json") {
-        let Ok(js) = std::fs::read(&p) else { continue };
-        let Ok(mut v) = serde_json::from_slice::<serde_json::Value>(&js) else { continue };
-        // issue #123: an older schema must not silently lose the whole
-        // file - fill the missing keys, say which, and write it back on
-        // the current schema
-        let Some((o, migrated)) = migrate_opts(&mut v) else { continue };
-        if !migrated.is_empty() {
-            eprintln!(
-                "options: migrated missing key(s) {} -> schema v{OPTIONS_VERSION}",
-                migrated.join(", ")
-            );
-            if let Some(js) = serde_json::to_string(&o).ok().filter(|_| !light::benching()) {
-                let _ = std::fs::write(&p, js);
-            }
-        }
-        return Some(o);
+    let migrated = std::cell::RefCell::new(Vec::new());
+    // issue #123: an older schema must not silently lose the whole
+    // file - fill the missing keys, say which, and write it back on
+    // the current schema
+    let o = saves::settings("options.json", &opts_defaults(), |v| {
+        *migrated.borrow_mut() = migrate_opts(v).map_or(Vec::new(), |m| m.1);
+    })?;
+    let migrated = migrated.into_inner();
+    if !migrated.is_empty() {
+        eprintln!(
+            "options: migrated missing key(s) {} -> schema v{OPTIONS_VERSION}",
+            migrated.join(", ")
+        );
+        save_opts(&o);
     }
-    None
+    Some(o)
 }
 
 fn save_opts(o: &Opts) {
@@ -4447,14 +4444,7 @@ impl Leaderboard {
 }
 
 fn load_board() -> Leaderboard {
-    for p in data_paths("leaderboard.json") {
-        if let Ok(js) = std::fs::read(&p) {
-            if let Ok(b) = serde_json::from_slice::<Leaderboard>(&js) {
-                return b;
-            }
-        }
-    }
-    Leaderboard::default()
+    saves::read("leaderboard.json", |b| serde_json::from_slice(b).ok()).unwrap_or_default()
 }
 
 fn save_board(b: &Leaderboard) {

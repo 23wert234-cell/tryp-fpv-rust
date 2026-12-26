@@ -99,10 +99,8 @@ fn three() -> usize {
 
 impl Profile {
     pub fn load() -> Profile {
-        let mut p = data_paths("multiplayer.json")
-            .iter()
-            .find_map(|p| serde_json::from_slice::<Profile>(&std::fs::read(p).ok()?).ok())
-            .unwrap_or(Profile { name: String::new(), host: String::new(), bots: 3, level: 0, map: String::new(), mini: String::new(), loadouts: Default::default() });
+        let new = Profile { name: String::new(), host: String::new(), bots: 3, level: 0, map: String::new(), mini: String::new(), loadouts: Default::default() };
+        let mut p = crate::saves::settings("multiplayer.json", &new, |_| ()).unwrap_or(new);
         (p.bots, p.level) = (p.bots.clamp(1, 7), p.level.min(MIXED));
         p.map = p.arena().into();
         p.loadouts = p.loadouts.clamped();
