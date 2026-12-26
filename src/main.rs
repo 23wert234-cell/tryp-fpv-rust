@@ -4659,6 +4659,8 @@ fn chan_sign(slot: usize) -> f32 {
         1 => 1.0,  // roll
         _ => -1.0, // pitch, yaw, throttle
     }
+}
+
 /// The range of an axis that went from `lo` to `hi` and rested at `rest`; None
 /// if it did not move. A stick that springs back and was only pushed to one
 /// side (as the arrows ask for) goes as far to the other: taken as it is, the
@@ -16042,6 +16044,7 @@ async fn main() {
                     }
                     own_map = Some((sel_world, act));
                     start_race = true;
+                }
                 if start_race {
                     training = to_train;
                 }
@@ -16760,7 +16763,8 @@ async fn main() {
                     RATE_PROFILE_MULT[rate_profile].map(|r| r * SENS_LEVELS[set_sens]),
                     &mut gates,
                     &terrain,
-                    !menu,
+                    // (the clock of a race against others does not wait for a menu)
+                    !menu || drone.timed,
                     active_spec,
                 );
                 if drone.ev_respawn && drone.real {
