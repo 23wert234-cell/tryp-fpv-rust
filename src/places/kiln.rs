@@ -435,6 +435,7 @@ pub(super) fn make() -> (Vec<f32>, Scene) {
     });
     kit.sheet = 1;
     woods(&mut kit, ROOM, &g, &d, &s);
+    shrubs(&mut kit, &g, &s);
     kit.end();
     let full = boxes(&kit);
     let (fine, mut scene) = scene(kit, g, &s);
@@ -491,7 +492,41 @@ fn yard_things(k: &mut Kit, g: &Ground, s: &Spec) {
     for (i, (u, w, yaw)) in [(49.0f32, -44.6f32, 0.05f32), (51.2, -44.5, -0.04), (70.0, -44.6, 0.02), (91.0, -44.4, 0.1), (93.2, -44.7, -0.1), (127.6, -66.2, 1.3), (152.6, -36.0, 1.5), (152.4, -39.0, 1.62)].into_iter().enumerate() {
         set(if i % 3 == 2 { "striped" } else { "barrier" }, i, u, w, yaw, 0.04, [1.0; 3]);
     }
-    boulders(k, g, s, 40, (at(200.0, -142.0).x, at(200.0, -142.0).y, 40.0), (0.4, 1.9), [0.70, 0.64, 0.54], 1);
+    boulders(k, g, s, 40, (at(200.0, -142.0).x, at(200.0, -142.0).y, 40.0), (0.4, 1.9), [0.62, 0.61, 0.57], 1);
+}
+
+/// Low bushes in groups on the hills, thickest in the folds of the ground.
+fn shrubs(k: &mut Kit, g: &Ground, s: &Spec) {
+    k.end();
+    let full = boxes(k);
+    k.thing("shrubs", Kind::Grows, &[]);
+    let mut done: Vec<Vec2> = Vec::new();
+    for i in 0..9000 {
+        let d = |c: i32| dice(i, 500 + c);
+        let q = vec2(mix(-260.0, 340.0, d(1)), mix(-300.0, 230.0, d(2)));
+        let p = at(q.x, q.y);
+        let fold = g.at(p.x - 7.0, p.y) + g.at(p.x + 7.0, p.y) + g.at(p.x, p.y - 7.0) + g.at(p.x, p.y + 7.0) - 4.0 * g.at(p.x, p.y);
+        let many = (0.75 * grove(p) + 0.10 * fold.clamp(-1.0, 5.0)).clamp(0.015, 0.8);
+        if d(3) > many || yard(q) < 4.0 || pit(q) < 17.0 && q.x > 140.0 || g.slope(p.x, p.y).y < 0.75 || s.ways.iter().any(|w| off_line(&w.line, p) < w.w + 1.5) {
+            continue;
+        }
+        let h = 0.6 + 1.3 * d(4).powi(2);
+        let foot = v3(p.x, g.at(p.x, p.y), p.y);
+        if done.iter().any(|o| o.distance(p) < 1.1 + 0.7 * h) || !free(&full, foot, 0.5 + 0.3 * h, h) {
+            continue;
+        }
+        done.push(p);
+        // low and dense, down to the ground, grey green as in a dry summer
+        let from = k.v.len();
+        parts::tree(k, foot - Vec3::Y * 0.22 * h, h, 21000 + i, false);
+        let t = 0.62 + 0.22 * d(5);
+        for v in &mut k.v[from..] {
+            v.color = [(1.12 * t, 0), (0.76 * t, 1), (1.05 * t, 2)].iter().fold(v.color, |mut c, &(m, n)| {
+                c[n] = (c[n] as f32 * m).min(255.0) as u8;
+                c
+            });
+        }
+    }
 }
 
 /// Weeds that dried where they grew: along walls, in joints, at the edges of
@@ -601,6 +636,22 @@ fn bake_kiln() {
 
 /// Nothing clips, floats or flickers.
 #[test]
+fn straw_everywhere() {
+    let (_, scene) = make();
+    let grow = scene.grass.as_ref().unwrap();
+    for j in -14..10 {
+        let row: Vec<String> = (-15..18).map(|i| {
+            let mut k = Kit::new();
+            k.sheet = 1;
+            grow(&mut k, &scene.ground, vec2(i as f32, j as f32) * 20.0, 20.0);
+            assert!(k.v.len() < 65_536, "a square of grass with {} corners", k.v.len());
+            format!("{:2}", k.v.len() / 1000)
+        }).collect();
+        println!("G {}", row.join(" "));
+    }
+}
+
+#[test]
 fn built_well() {
     let (_, s) = make();
     let f = crate::look::check::faults(&s.kit, |x, z| s.ground.at(x, z));
@@ -614,7 +665,7 @@ pub fn probes() -> (Vec<(Vec3, Vec3)>, Vec<Vec3>) {
         (v(36.0, -76.4, YARD + 3.0), v(112.0, -76.4, YARD + 3.0)),
         (v(86.6, ROW - 0.3, YARD + 3.0), v(136.0, ROW - 0.3, YARD + 3.0)),
         (v(46.0, ROW + 0.4, YARD + 3.0), v(82.0, ROW + 0.4, YARD + 3.0)),
-        (v(16.0, -50.0, YARD + 4.0), v(42.0, -50.0, YARD + 4.0)),
+        (v(16.0, -50.0, YARD + 4.0), v(39.5, -50.0, YARD + 4.0)),
     ];
     (open, vec![v(62.0, -56.0, -3.0), v(172.0, -128.0, 2.0)])
 }

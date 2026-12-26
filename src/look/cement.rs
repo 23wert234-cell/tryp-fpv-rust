@@ -304,15 +304,18 @@ pub fn kiln(k: &mut Kit, y: f32, len: f32, piers: &[f32]) {
     k.lathe(a, axis, &[(0.0, 0.0), (KILN, 0.0), (KILN, len), (0.0, len)], 36);
     // courses of the shell, welded, each burnt to its own colour
     let n = (len / 2.4) as i32;
+    // (the shell below stops what flies)
+    k.solid = false;
     for i in 0..n {
         let x = 2.4 * i as f32 + 0.6;
         steel(k, tone(SHELL, 0.80 + 0.36 * dice(i, 41)), 0.16 + 0.26 * dice(i, 42));
         k.lathe(a, axis, &[(KILN - 0.02, x), (KILN + 0.022, x + 0.02), (KILN + 0.022, x + 2.28), (KILN - 0.02, x + 2.3)], 36);
     }
+    k.solid = true;
     for (i, p) in piers.iter().enumerate() {
         let c = y - FALL * p;
         steel(k, [0.42, 0.40, 0.385], 0.30);
-        k.lathe(a, axis, &[(KILN, p - 0.42), (2.62, p - 0.40), (2.62, p + 0.40), (KILN, p + 0.42)], 40);
+        k.lathe(a, axis, &[(KILN - 0.03, p - 0.42), (2.62, p - 0.40), (2.62, p + 0.40), (KILN - 0.03, p + 0.42), (KILN - 0.03, p - 0.42)], 40);
         steel(k, tone(SHELL, 0.7), 0.5);
         for j in 0..12 {
             let (s, c2) = (TAU * j as f32 / 12.0).sin_cos();
@@ -345,7 +348,7 @@ pub fn kiln(k: &mut Kit, y: f32, len: f32, piers: &[f32]) {
             // the toothed ring that turns it, and the drive
             let g = p + 3.1;
             steel(k, [0.30, 0.27, 0.24], 0.35);
-            k.lathe(a, axis, &[(KILN, g - 0.24), (2.78, g - 0.22), (2.78, g + 0.22), (KILN, g + 0.24)], 48);
+            k.lathe(a, axis, &[(KILN - 0.03, g - 0.24), (2.78, g - 0.22), (2.78, g + 0.22), (KILN - 0.03, g + 0.24), (KILN - 0.03, g - 0.24)], 48);
             for j in 0..48 {
                 let (s, c2) = (TAU * j as f32 / 48.0).sin_cos();
                 let q = a + axis * g + v3(0.0, c2, s) * 2.84;

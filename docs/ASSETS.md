@@ -169,6 +169,8 @@ Path | Status | Evidence and use
 `assets/look/low/snow_n.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_snow.py; list with authors in docs/LOOK.md
 `assets/look/low/stone_c.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_more.py; list with authors in docs/LOOK.md
 `assets/look/low/stone_n.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_more.py; list with authors in docs/LOOK.md
+`assets/look/low/straw_c.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_straw.py; list with authors in docs/LOOK.md
+`assets/look/low/straw_n.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_straw.py; list with authors in docs/LOOK.md
 `assets/look/low/stucco_c.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_more.py; list with authors in docs/LOOK.md
 `assets/look/low/stucco_n.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_more.py; list with authors in docs/LOOK.md
 `assets/look/low/tiles_c.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_more.py; list with authors in docs/LOOK.md
@@ -200,6 +202,8 @@ Path | Status | Evidence and use
 `assets/look/snow_n.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_snow.py; list with authors in docs/LOOK.md
 `assets/look/stone_c.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_more.py; list with authors in docs/LOOK.md
 `assets/look/stone_n.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_more.py; list with authors in docs/LOOK.md
+`assets/look/straw_c.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_straw.py; list with authors in docs/LOOK.md
+`assets/look/straw_n.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_straw.py; list with authors in docs/LOOK.md
 `assets/look/stucco_c.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_more.py; list with authors in docs/LOOK.md
 `assets/look/stucco_n.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_more.py; list with authors in docs/LOOK.md
 `assets/look/tiles_c.jpg` | CC0 1.0 scans of Poly Haven | look.rs; tools/look_more.py; list with authors in docs/LOOK.md
@@ -246,6 +250,7 @@ Path | Status | Evidence and use
 `assets/previews/CoveTown.jpg` | own render; underlying rights: IGN, Licence Ouverte Etalab 2.0 | maps.rs; tools/render_maps.sh
 `assets/previews/DirtPark.jpg` | own render of own arena | maps.rs; tools/render_maps.sh
 `assets/previews/DriftYard.jpg` | own render of own arena | maps.rs; tools/render_maps.sh
+`assets/previews/DryKiln.jpg` | own render; underlying rights: USGS, public domain | maps.rs; tools/render_maps.sh
 `assets/previews/Etretat.jpg` | own render; underlying rights depend on map | maps.rs; tools/render_maps.sh
 `assets/previews/Fjordland.jpg` | own render; underlying rights depend on map | maps.rs; tools/render_maps.sh
 `assets/previews/Forges.jpg` | own render of map from TRYP FPV | maps.rs; tools/render_maps.sh
@@ -338,6 +343,16 @@ Path | Status | Evidence and use
 `data/places/CoveTown_use.hgt` | free licence: IGN, Licence Ouverte Etalab 2.0 | places/; tools/look_land.py; PLACES.md
 `data/places/CoveTown_wide.hgt` | free licence: IGN, Licence Ouverte Etalab 2.0 | places/; tools/look_land.py; PLACES.md
 `data/places/CoveTown_wide.jpg` | free licence: IGN, Licence Ouverte Etalab 2.0 | places/; tools/look_land.py; PLACES.md
+`data/places/DryKiln.hgt` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/DryKiln.jpg` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/DryKiln.json` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/DryKiln.sky` | own, worked out from the map | places/; tools/look_light.py
+`data/places/DryKiln_far.hgt` | free licence: Copernicus DEM | places/; tools/look_land.py; PLACES.md
+`data/places/DryKiln_land.hgt` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/DryKiln_land.jpg` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/DryKiln_light.jpg` | own, worked out from the map | places/; tools/look_light.py
+`data/places/DryKiln_wide.hgt` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
+`data/places/DryKiln_wide.jpg` | free licence: USGS, public domain | places/; tools/look_land.py; PLACES.md
 `data/places/Etretat.hgt` | free licence: Etalab 2.0 | places.rs scenery; PLACES.md
 `data/places/Etretat.json` | free licence: ODbL 1.0 + local surveys | places.rs scenery; PLACES.md
 `data/places/Etretat_far.hgt` | free licence: Copernicus DEM | places.rs scenery; PLACES.md

@@ -169,7 +169,7 @@ fn picture(name: &str) -> (usize, Vec<u8>) {
 }
 
 /// Metres to a line on the ground.
-fn off_line(line: &[Vec2], p: Vec2) -> f32 {
+pub fn off_line(line: &[Vec2], p: Vec2) -> f32 {
     line.windows(2).map(|w| {
         let d = w[1] - w[0];
         p.distance(w[0] + d * ((p - w[0]).dot(d) / d.length_squared()).clamp(0.0, 1.0))
@@ -437,14 +437,13 @@ fn paint(g: &mut Ground, s: &Spec) {
                 let a = [0, 1, 2].map(|n| q.air[k + n] as f32);
                 let warm = smooth(6.0, 34.0, a[0] - a[2]);
                 let n = |s: f32, k: f32| noise2(p.x / s, p.y / s, k);
-                let v = 0.5 + 0.5 * n(23.0, 95.0) + 0.35 * n(5.0, 96.0) + 0.3 * n(1.6, 97.0);
+                let v = 0.5 + 0.5 * n(23.0, 95.0) + 0.45 * n(5.0, 96.0) + 0.5 * n(1.5, 97.0);
                 let bare = 0.55 * smooth(0.25, 0.60, 0.6 * n(3.4, 98.0) + 0.5 * n(1.1, 99.0) + 0.3 * n(29.0, 91.0));
-                let bush = 0.45 * brush(p) * grove(p);
                 let light = (a[0] * 0.3 + a[1] * 0.6 + a[2] * 0.1) / 118.0;
                 return Some((k, [0, 1, 2].map(|n| {
-                    let gold = mix([146.0, 127.0, 92.0][n], [184.0, 166.0, 122.0][n], v.clamp(0.0, 1.0)) * (0.45 + 0.55 * light);
+                    let gold = mix([164.0, 147.0, 112.0][n], [206.0, 190.0, 148.0][n], v.clamp(0.0, 1.0)) * (0.45 + 0.55 * light);
                     let gold = mix(gold, [150.0, 128.0, 100.0][n], bare);
-                    mix(mix(a[n] * 1.12, gold, 0.25 + 0.65 * warm), [74.0, 78.0, 50.0][n], bush).clamp(0.0, 255.0) as u8
+                    mix(a[n] * 1.12, gold, 0.25 + 0.65 * warm).clamp(0.0, 255.0) as u8
                 })));
             }
             let (earth, straw, bush) = (0.45 * smooth(-0.02, -0.35, v), 0.42 * smooth(0.0, 0.35, v), 0.62 * brush(p));
@@ -801,7 +800,7 @@ fn brush(p: Vec2) -> f32 {
 }
 
 /// Where bushes stand on hills of straw, 0..1.
-fn grove(p: Vec2) -> f32 {
+pub(super) fn grove(p: Vec2) -> f32 {
     smooth(0.12, 0.42, noise2(p.x / 47.0, p.y / 47.0, 90.0) + 0.3 * noise2(p.x / 11.0, p.y / 11.0, 89.0))
 }
 
@@ -825,7 +824,8 @@ fn scrub(k: &mut Kit, g: &Ground, lo: Vec2, side: f32, full: &Boxes, own: fn(Vec
                 continue;
             }
             let p = v3(q.x, g.at(q.x, q.y), q.y);
-            if p.y < shore {
+            // (valleys of straw have no water, however low)
+            if p.y < shore && !gold {
                 continue;
             }
             let d = dice(s, 43);
@@ -849,8 +849,13 @@ fn scrub(k: &mut Kit, g: &Ground, lo: Vec2, side: f32, full: &Boxes, own: fn(Vec
                 None if kind == CLIFF && !(swept && share == 0) => (0.10 * patch, 0.03),
                 None => {
                     let lush = if kind == GRASS { share as f32 / 255.0 } else { 0.25 };
-                    bush = brush(q) * if gold { grove(q) } else { 1.0 };
-                    ((0.30 + 0.60 * lush) * smooth(0.16, 0.55, patch + 0.25 * lush) * (1.0 - 0.3 * bush) + 0.3 * bush, many * (1.1 - patch).max(0.2))
+                    // (hills of straw have bushes of their own)
+                    bush = if gold { 0.0 } else { brush(q) };
+                    if gold {
+                        ((0.55 + 0.45 * lush) * smooth(-0.05, 0.35, patch + 0.3 * lush), many * 0.4)
+                    } else {
+                        ((0.30 + 0.60 * lush) * smooth(0.16, 0.55, patch + 0.25 * lush) * (1.0 - 0.3 * bush) + 0.3 * bush, many * (1.1 - patch).max(0.2))
+                    }
                 }
             };
             if d > grass + stones {
@@ -864,6 +869,28 @@ fn scrub(k: &mut Kit, g: &Ground, lo: Vec2, side: f32, full: &Boxes, own: fn(Vec
                 continue;
             }
             if !free(full, p, 0.12, 0.4) {
+                continue;
+            }
+            if gold && laid.is_none() {
+                // straw, close together; here and there a herb between it
+                if k.v.len() > 65_000 {
+                    return;
+                }
+                let z = (0.70 + 0.65 * dice(s, 45)) * (0.75 + 0.4 * patch);
+                let t = 0.85 + 0.35 * dice(s, 46);
+                let old = dice(s, 49);
+                let slope = g.slope(q.x, q.y);
+                let from = k.t.len();
+                tussock(k, p, (0.46 * z, 0.40 * z), 10, s, slope, [mix(1.0, 1.12, old) * t, mix(0.58, 0.64, old) * t, mix(1.0, 1.15, old) * t]);
+                if dice(s, 50) < 0.45 {
+                    // these are seen from further off too
+                    for t in &mut k.t[from..] {
+                        t.reach = 6;
+                    }
+                }
+                if dice(s, 44) < 0.05 {
+                    herb(k, p, (0.44 * z, 0.80 * z), [8, 9, 10, 15][(old * 3.99) as usize], s, slope, [1.05 * t, 0.62 * t, 1.0 * t]);
+                }
                 continue;
             }
             let c = dice(s, 44);

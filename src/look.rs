@@ -166,6 +166,7 @@ pub const WORKS: Style = Style {
 /// Works in a dry country, in use: pale with dust, sheets sun-bleached.
 pub const KILNS: Style = Style {
     mats: &[Mat::Concrete, Mat::Sheet, Mat::Metal, Mat::Rubber, Mat::Glass, Mat::Gravel, Mat::Rock, Mat::Props, Mat::Plants, Mat::Plank],
+    pairs: [("straw", 0.46, 0.2777), ("gravel", 0.62, 0.0584), ("asphalt", 0.40, 0.206), ("rock", 0.0, 0.150)],
     plants: "plants_alp",
     swap: &[(Mat::Metal, ("SOLID;METAL;VARY", "metal_c", "metal_n", [0.7, 0.37, 0.0, 1.0, 0.35, 0.8, 1.2, 0.0]))],
     dry: true,
@@ -1214,6 +1215,7 @@ impl Mats {
             // (hue of the scan, turf; -, bumps, reflections)
             let (set, p) = match k as u8 {
                 CLIFF => ("GROUND;CLIFF", [1.144, 0.967, 0.835, 0.0, 0.0, 1.1, 0.5, 0.0]),
+                GRASS if style.gold => ("GROUND;WEAR 5.0", [1.03, 1.0, 0.90, 1.0, 0.0, 1.0, 0.3, 0.0]),
                 GRASS => ("GROUND;WEAR 5.0", [1.106, 0.994, 0.809, 1.0, 0.0, 1.0, 0.3, 0.0]),
                 GRAVEL => ("GROUND;WEAR 6.0", [1.010, 1.002, 0.971, 0.0, 0.0, 1.0, 0.6, 0.0]),
                 _ => ("GROUND;WEAR 0.0", [1.010, 1.002, 0.971, 0.0, 0.0, 1.0, 0.6, 0.0]),
