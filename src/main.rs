@@ -4596,6 +4596,8 @@ fn list_ghosts(wings: bool) -> Vec<(String, f32)> {
     let mut seen = std::collections::HashSet::new();
     for p in data_paths("options.json") {
         let dir = match p.parent() {
+            // (the shim of the web version knows its files without a folder)
+            Some(d) if d.as_os_str().is_empty() && !cfg!(target_arch = "wasm32") => std::path::Path::new("."),
             Some(d) => d,
             None => continue,
         };
