@@ -586,9 +586,9 @@ pub fn shed(k: &mut Kit, h: &Shed) {
     }
     k.paint(Mat::Sheet, tone(h.col, 0.8));
     for s in [-1.0f32, 1.0] {
-        let y = |z: f32| roof(z) + 0.11;
+        let y = |z: f32| roof(z) + 0.13;
         let p = [v3(-l - 0.32, y(0.45), 0.45), v3(l + 0.32, y(0.45), 0.45), v3(l + 0.32, y(0.0), 0.0), v3(-l - 0.32, y(0.0), 0.0)].map(|p| v3(p.x, p.y, p.z * s));
-        k.quad(if s > 0.0 { p } else { [p[1], p[0], p[3], p[2]] });
+        plate(k, if s > 0.0 { p } else { [p[1], p[0], p[3], p[2]] }, 0.02, (Mat::Sheet, tone(h.col, 0.7)));
     }
     // gables
     let (gw, gh) = (h.gate.0 * 0.5, h.gate.1);

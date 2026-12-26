@@ -487,9 +487,10 @@ impl Kit {
         let (f, _) = Self::frame(a, a + axis);
         let plain = [shape[0], shape[shape.len() / 2], shape[shape.len() - 1]];
         let shape = if self.pass == 2 && shape.len() > 4 { &plain } else { shape };
-        // the plates of a large vessel are laid around it, not each side for itself
+        // what covers a large vessel is laid around it, not each side for itself:
+        // that would draw it out or squeeze it
         let wide = shape.iter().map(|p| p.0).fold(0.0, f32::max);
-        let around = self.mat == Mat::Metal && wide > 1.4 && self.at.transform_vector3(axis).normalize_or_zero().y.abs() > 0.95;
+        let around = matches!(self.mat, Mat::Metal | Mat::Concrete | Mat::Brick) && wide > 1.4 && self.at.transform_vector3(axis).normalize_or_zero().y.abs() > 0.95;
         self.within(f, |k| {
             let mut along = 0.0;
             for q in shape.windows(2) {
