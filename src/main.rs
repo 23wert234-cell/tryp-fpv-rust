@@ -15611,7 +15611,10 @@ async fn main() {
                     }
                 }
             }
-            if bind_sel.is_none() && pad_bind_sel.is_none() && menu_sub != 14 && (is_key_pressed(KeyCode::A) || is_key_pressed(KeyCode::Left)) {
+            // a key that was just bound, or that closed the page before, is not
+            // for the menu too
+            let keys = bind_sel.is_none() && pad_bind_sel.is_none() && menu_sub != 14 && !cap_used;
+            if keys && (is_key_pressed(KeyCode::A) || is_key_pressed(KeyCode::Left)) {
                 if in_opt_cat {
                     cycle_opt(menu_sub, menu_sel, -1);
                 } else if menu_sub == 15 {
@@ -15631,7 +15634,7 @@ async fn main() {
                     menu_sel = 0;
                 }
             }
-            if bind_sel.is_none() && pad_bind_sel.is_none() && menu_sub != 14 && (is_key_pressed(KeyCode::D) || is_key_pressed(KeyCode::Right)) {
+            if keys && (is_key_pressed(KeyCode::D) || is_key_pressed(KeyCode::Right)) {
                 if in_opt_cat {
                     cycle_opt(menu_sub, menu_sel, 1);
                 } else if menu_sub == 15 {
@@ -15657,8 +15660,7 @@ async fn main() {
                 menu_tab = (menu_tab + 1) % MENU_TABS.len();
                 menu_sel = 0;
             }
-            if bind_sel.is_none() && pad_bind_sel.is_none() && menu_sub != 14
-                && (is_key_pressed(KeyCode::W) || is_key_pressed(KeyCode::Up))
+            if keys && (is_key_pressed(KeyCode::W) || is_key_pressed(KeyCode::Up))
             {
                 if !items.is_empty() {
                     menu_sel = (menu_sel + items.len() - 1) % items.len();
@@ -15667,8 +15669,7 @@ async fn main() {
                     info_scroll = info_scroll.saturating_sub(1);
                 }
             }
-            if bind_sel.is_none() && pad_bind_sel.is_none() && menu_sub != 14
-                && (is_key_pressed(KeyCode::S) || is_key_pressed(KeyCode::Down))
+            if keys && (is_key_pressed(KeyCode::S) || is_key_pressed(KeyCode::Down))
             {
                 if !items.is_empty() {
                     menu_sel = (menu_sel + 1) % items.len();
@@ -15725,7 +15726,7 @@ async fn main() {
                 challenge_t = TARGET_TIMES[ed_target_idx];
                 start_race = true;
             }
-            let kb = is_key_pressed(KeyCode::Enter) || is_key_pressed(KeyCode::Space);
+            let kb = !cap_used && (is_key_pressed(KeyCode::Enter) || is_key_pressed(KeyCode::Space));
             let clicked = kb || is_mouse_button_pressed(MouseButton::Left);
             let act = if kb {
                 menu_sel
@@ -16333,6 +16334,8 @@ async fn main() {
             finish_wall = None;
         }
         drone.class = set_drone_class;
+        // (nor is a key that was just bound to something)
+        let typing = typing || bind_captured;
         if (!typing && is_key_pressed(KeyCode::C)) || (!menu && cal_phase == 0 && pad_btn_pressed(pad_pressed_mask, pad_binds.camera)) { fpv = !fpv; }
         if (!typing && is_key_pressed(KeyCode::V)) || (!menu && cal_phase == 0 && pad_btn_pressed(pad_pressed_mask, pad_binds.acro_mode)) { drone.acro = !drone.acro; }
         if !typing && is_key_pressed(KeyCode::B) {
