@@ -1307,7 +1307,7 @@ fn chal_medal(t: f32, target: f32) -> Option<&'static str> {
 /// issue #99: the target in seconds for a "<World>/<Course>" key, when
 /// that course is a challenge carrying a target in worlds.json
 fn target_for(key: &str, worlds: &[WorldEntry]) -> Option<f32> {
-    let (w, c) = key.split_once('/')?;
+    let (w, c) = key.trim_end_matches(TRACK).split_once('/')?;
     worlds
         .iter()
         .find(|e| e.world == w)?
@@ -1319,7 +1319,7 @@ fn target_for(key: &str, worlds: &[WorldEntry]) -> Option<f32> {
 /// The six medal times of a course: from its own lap where there is one, a
 /// challenge's from its target.
 fn medal_times(key: &str, worlds: &[WorldEntry]) -> [f32; 6] {
-    let lap = key.split_once('/').and_then(|(w, c)| {
+    let lap = key.trim_end_matches(TRACK).split_once('/').and_then(|(w, c)| {
         if w == places::CUSTOM {
             return Some(custom::lap_time());
         }
@@ -4636,6 +4636,10 @@ fn load_custom_shapes() -> Vec<u8> {
     }
     vec![0; 14]
 }
+
+/// added to the name of a course when the gates of the track editor are flown on
+/// its map, whose times and ghost are no part of the course's
+const TRACK: &str = " (TRACK EDITOR)";
 
 fn save_custom_shapes(v: &[u8]) {
     if let Ok(js) = serde_json::to_string(v) {
@@ -14026,6 +14030,9 @@ async fn main() {
     let mut ed_cur = 0usize;
     let mut ed_target_idx = 0usize;
     let mut use_custom = false;
+    // the gates of the track editor are flown: no times and ghosts of the
+    // course that is usually there
+    let mut custom_run = false;
     const GATE_SHAPES: [u8; 5] = [0, 3, 4, 5, 6];
     const GATE_SHAPE_NAMES: [&str; 5] = ["RING", "LOW", "NARROW", "FINISH", "PLAIN"];
     const TARGET_TIMES: [f32; 5] = [0.0, 45.0, 60.0, 90.0, 120.0];
@@ -15714,6 +15721,7 @@ async fn main() {
             if menu_sub == 5 && is_key_pressed(KeyCode::R) {
                 save_custom_shapes(&ed_shapes);
                 use_custom = true;
+                (race_mode, training, mp_client) = (0, false, None);
                 challenge_t = TARGET_TIMES[ed_target_idx];
                 start_race = true;
             }
@@ -16152,7 +16160,11 @@ async fn main() {
                         &cur_pal.course,
                     )
                 };
+                custom_run = use_custom;
                 use_custom = false;
+                if !custom_run {
+                    challenge_t = 0.0;
+                }
                 for g in gates.iter_mut() {
                     g.c.y += island_dome(&cur_pal.world, g.c.x, g.c.z);
                 }
@@ -16264,8 +16276,8 @@ async fn main() {
                 eprintln!("freestyle: {} structure boxes", structs.len());
                 // (the gate crossing detectors are seeded by Drone::update
                 // during the countdown hold, for every restart path)
-                let key = format!("{}/{}", w.world, course);
-                if key != course_key {
+                let key = format!("{}/{}{}", w.world, course, if custom_run { TRACK } else { "" });
+                if key != course_key || custom_run {
                     course_key = key;
                     rec_key = wing::record_key(&course_key, set_drone_class);
                     ghost_best = load_ghost(&rec_key).unwrap_or_default();
@@ -17478,7 +17490,7 @@ async fn main() {
             finish_tgt = gate_targets(&gates);
             // local top 5 (issue #96); warped test runs don't count
             lb_rank = None;
-            if warp_t.is_none() {
+            if warp_t.is_none() && !custom_run {
                 let ctrl = if PAD_RAW.lock().unwrap().is_some() { "PAD" } else { "KBD" };
                 lb_rank = board.insert(
                     &rec_key,
@@ -17501,7 +17513,7 @@ async fn main() {
                         let t = i as f32;
                         ghost_best.record(t, Vec3::new(0.0, 5.0, -t * 11.0), Quat::IDENTITY);
                     }
-                } else if !ghost_best.s.is_empty() {
+                } else if !ghost_best.s.is_empty() && !custom_run {
                     save_ghost(&ghost_best);
                 }
             }
@@ -17517,7 +17529,7 @@ async fn main() {
                     );
                 }
             }
-            if challenge_t > 0.0 {
+            if challenge_t > 0.0 && !challenge_missed {
                 if let Some(s) = &orig_chal_win {
                     macroquad::audio::play_sound(
                         s,
