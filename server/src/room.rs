@@ -1023,6 +1023,11 @@ mod tests {
         s.send(&a, two);
         s.send(&a, three.clone());
         assert_eq!(s.order(), [(a.id, 2, 0)]);
+        // once a second, as the game does. The first still names a time before
+        // gate 2; the next is so old that its arrival counts
+        s.run(1000);
+        s.send(&a, three.clone());
+        assert_eq!(s.order(), [(a.id, 2, 0)]);
         s.run(1000);
         s.send(&a, three);
         assert_eq!(s.order(), [(a.id, 3, 1)]);
