@@ -17300,7 +17300,7 @@ async fn main() {
             && !menu
             && !paused
             && !mp_client.as_ref().is_some_and(|mp| mp.racing())
-            && finish_wall.map_or(false, |w| w.elapsed().as_secs_f32() > 0.35)
+            && finish_wall.map_or(true, |w| w.elapsed().as_secs_f32() > 0.35)
             && (is_mouse_button_pressed(MouseButton::Left)
                 || is_key_pressed(KeyCode::Enter)
                 || is_key_pressed(KeyCode::Space))
