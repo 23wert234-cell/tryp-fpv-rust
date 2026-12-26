@@ -1049,10 +1049,16 @@ fn soil_color(world: &str) -> [f32; 3] {
 /// (a height/opacity mask, mean ~50%), and drawn as-is the ground was
 /// half transparent: the sky colour showed through as blue streaks.
 async fn load_ground_texture(path: &str) -> Texture2D {
-    let mut img = match path.ends_with(".jpg") {
-        true => maps::read(path).unwrap(),
-        false => load_image(path).await.unwrap(),
+    let img = match path.ends_with(".jpg") {
+        true => maps::read(path),
+        false => load_image(path).await.ok(),
     };
+    // (a file that is gone, or a download that failed, costs the ground its
+    // pattern, not the player the game)
+    let mut img = img.unwrap_or_else(|| {
+        eprintln!("{path} is missing");
+        Image::gen_image_color(4, 4, Color::new(0.45, 0.42, 0.36, 1.0))
+    });
     for px in img.bytes.chunks_exact_mut(4) {
         px[3] = 255;
     }
