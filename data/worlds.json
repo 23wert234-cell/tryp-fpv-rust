@@ -259,17 +259,54 @@
  },
  {
   "world": "OldForge",
-  "races": [],
-  "challenges": [],
-  "spots": [],
-  "challenge_targets": {}
- },
- {
-  "world": "Forges",
-  "races": [],
-  "challenges": [],
-  "spots": [],
-  "challenge_targets": {}
+  "races": [
+   "RollingThunder",
+   "CinderMile",
+   "SlagAndSparks",
+   "HoistAndHammer",
+   "TerraceTwist",
+   "BlastRound"
+  ],
+  "challenges": [
+   "NaveRun",
+   "VaultDash",
+   "StraightThrough",
+   "UnderTheBins",
+   "SawtoothSprint",
+   "ChimneyScrew",
+   "CrownOfTheFurnace",
+   "SlagPeak",
+   "PondSkimmer",
+   "GasMainWeave",
+   "ApprenticeLap",
+   "NightWatch"
+  ],
+  "spots": [
+   "Spots_OF_RollingMill",
+   "Spots_OF_CastingHall",
+   "Spots_OF_EngineHouse",
+   "Spots_OF_SawtoothShed",
+   "Spots_OF_BlastFurnace",
+   "Spots_OF_OldFurnace",
+   "Spots_OF_OreBins",
+   "Spots_OF_SlagHeap",
+   "Spots_OF_Pond",
+   "Spots_OF_GasMain"
+  ],
+  "challenge_targets": {
+   "NaveRun": 75.5,
+   "VaultDash": 41.5,
+   "StraightThrough": 48,
+   "UnderTheBins": 72,
+   "SawtoothSprint": 67.5,
+   "ChimneyScrew": 69,
+   "CrownOfTheFurnace": 91.5,
+   "SlagPeak": 84,
+   "PondSkimmer": 63.5,
+   "GasMainWeave": 45,
+   "ApprenticeLap": 35,
+   "NightWatch": 62
+  }
  },
  {
   "world": "ValleyStadium",

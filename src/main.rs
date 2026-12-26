@@ -1272,7 +1272,9 @@ fn quick_race_always_starts_a_race_course() {
     let campus = (at(places::CAMPUS), 1);
     assert_eq!(race_pick(&worlds, None), campus);
     // nothing to race there
-    assert_eq!(race_pick(&worlds, Some((at("Forges"), 1))), campus);
+    let mut bare: Vec<WorldEntry> = serde_json::from_str(WORLDS_JSON).unwrap();
+    bare[at(places::FORGE)].races.clear();
+    assert_eq!(race_pick(&bare, Some((at(places::FORGE), 1))), campus);
     assert_eq!(race_pick(&worlds, Some((999, 0))), campus);
     for w in 0..worlds.len() {
         for c in 0..40 {
@@ -24397,7 +24399,7 @@ mod all_worlds_identity_tests {
             }
         }
         // (one less with every map that is made anew)
-        assert_eq!(real_count, 7);
+        assert_eq!(real_count, 6);
         assert!(real_ue5_gate_courses >= 5);
     }
 

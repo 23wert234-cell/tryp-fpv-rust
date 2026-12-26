@@ -4,7 +4,7 @@
     ("WadiTemple", include_bytes!("WadiTemple.bin")),
     ("FrostDam", include_bytes!("FrostDam.bin")),
     ("CoveTown", include_bytes!("CoveTown.bin")),
-    ("Forges", include_bytes!("Forges.bin")),
+    ("OldForge", include_bytes!("OldForge.bin")),
     ("ValleyStadium", include_bytes!("ValleyStadium.bin")),
     ("Alizol", include_bytes!("Alizol.bin")),
     ("CementFactory", include_bytes!("CementFactory.bin")),
