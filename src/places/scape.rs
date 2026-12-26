@@ -889,6 +889,7 @@ pub fn turf(k: &Kit, s: &Spec) -> crate::look::Grow {
         return Box::new(move |k, g, lo, side| scrub(k, g, lo, side, &full, own, many, grey, (shore, swept)));
     }
     let blades = s.style.blades;
+    let wild = s.style.wild;
     Box::new(move |k, g, lo, side| {
         let n = (side * 2.0) as i32;
         let (i0, j0) = ((lo.x * 2.0) as i32, (lo.y * 2.0) as i32);
@@ -945,6 +946,9 @@ pub fn turf(k: &Kit, s: &Spec) -> crate::look::Grow {
                     // as green as the meadow, some of it dry
                     let old = if dice(s, 49) < 0.16 { 0.7 } else { 0.0 };
                     let leaf = [(c[0] / c[1].max(0.02) * 0.80).clamp(0.45, 0.80), 0.74, (c[2] / c[1].max(0.02) * 0.95).clamp(0.35, 0.80)];
+                    // (the leaf they are cut from is yellow, a wild meadow is not)
+                    let leaf = if wild { [leaf[0] * 0.86, 0.60, (leaf[2] * 1.45).min(0.80)] } else { leaf };
+                    let tint = if wild { [tint[0] * 0.80, tint[1] * 0.76, (tint[2] * 1.2).min(0.7)] } else { tint };
                     let leaf = [0, 1, 2].map(|n| mix(leaf[n], STRAW.1[n], old) * t);
                     tussock(k, p, (0.40 * tall, 0.36 * tall), 13, s, slope, leaf);
                     if dice(s, 50) < 0.65 {

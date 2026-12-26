@@ -92,7 +92,7 @@ pub fn hall(k: &mut Kit, h: &Hall) {
             let gaps: Vec<Gap> = (0..h.bays).map(|j| {
                 let m = (j as f32 + 0.5) * h.bay;
                 // a few of them are doors
-                if h.cross && j == h.bays / 2 { gap(m, h.bay - 0.95, 0.0, 5.2, 1.2) } else if dice(h.seed * 31 + j as i32, 3 + i as i32) < 0.16 { gap(m, 3.4, 0.0, 4.3, 1.0) } else { gap(m, 2.3, 1.5, h.eaves - 3.4, 0.9) }
+                if h.cross && j == h.bays / 2 { gap(m, h.bay - 0.86, 0.0, 5.2, 1.2) } else if dice(h.seed * 31 + j as i32, 3 + i as i32) < 0.16 { gap(m, 3.4, 0.0, 4.3, 1.0) } else { gap(m, 2.3, 1.5, h.eaves - 3.4, 0.9) }
             }).collect();
             k.within(f, |k| {
                 k.paint(Mat::Brick, brick);
@@ -145,27 +145,34 @@ pub fn hall(k: &mut Kit, h: &Hall) {
         // sheets of about a metre, each fared in its own way
         let across = 4 * h.bays;
         let w = 2.0 * b / across as f32;
+        let state = |r: usize, j: usize| {
+            let n = h.seed * 1000 + (r * 256 + j) as i32 * 2 + (s > 0.0) as i32;
+            let u = j as f32 * w;
+            // holes spread from where the first ones came off
+            let whole = 0.5 + 0.42 * places::noise2(u / 9.0 + h.seed as f32 * 3.1, r as f32 / 1.7 * s, 5.0) + 0.20 * places::noise2(u / 2.6, r as f32 * 1.3 * s + h.seed as f32, 6.0) + 0.16 * (dice(n, 1) - 0.5);
+            let edge = whole < h.torn + 0.10;
+            // near a hole some slid down or hang
+            let slip = if edge && dice(n, 2) < 0.45 { 0.15 + 0.75 * dice(n, 3) } else { 0.05 * dice(n, 3) };
+            (whole, edge, if r == 0 { slip * 0.4 } else { slip })
+        };
         for r in 0..rows {
             for j in 0..across {
                 let n = h.seed * 1000 + (r * 256 + j) as i32 * 2 + (s > 0.0) as i32;
                 let u = j as f32 * w;
-                // holes spread from where the first ones came off
-                let whole = 0.5 + 0.42 * places::noise2(u / 9.0 + h.seed as f32 * 3.1, r as f32 / 1.7 * s, 5.0) + 0.20 * places::noise2(u / 2.6, r as f32 * 1.3 * s + h.seed as f32, 6.0) + 0.16 * (dice(n, 1) - 0.5);
+                let (whole, edge, slip) = state(r, j);
                 if whole < h.torn {
                     continue;
                 }
-                let edge = whole < h.torn + 0.10;
                 let x = |r: f32| (a + 0.35) * (1.0 - r / rows as f32);
-                // near a hole some slid down or hang
-                let slip = if edge && dice(n, 2) < 0.45 { 0.15 + 0.75 * dice(n, 3) } else { 0.05 * dice(n, 3) };
-                let slip = if r == 0 { slip * 0.4 } else { slip };
-                let lift = if edge { 0.32 * dice(n, 7).powi(2) } else { 0.0 };
+                // (not under one that slid onto it)
+                let lift = if edge && (r + 1 == rows || state(r + 1, j).2 <= 0.05) { 0.32 * dice(n, 7).powi(2) } else { 0.0 };
                 let (x0, x1) = (x(r as f32) + slip, x(r as f32 + 1.0) - 0.08 + slip + if r + 1 == rows { 0.10 } else { 0.0 });
-                let up = 0.005 * (j % 3) as f32 + if edge { 0.018 + 0.017 * ((r + j) % 2) as f32 } else { 0.0 };
+                let up = 0.005 * (j % 3) as f32;
+                // (one that slid does not lie on its neighbours)
+                let lap = if edge { -0.024 } else { 0.02 };
                 let y = |x: f32, e: f32| h.ridge - slope * x + 0.18 * l + e + up;
-                let skew = if edge { 0.16 * (dice(n, 8) - 0.5) } else { 0.0 };
-                let (z0, z1) = (-b + u - 0.02, -b + u + w + 0.02);
-                let p = [v3(s * x0, y(x0, 0.01 + lift), z0 + skew), v3(s * x0, y(x0, 0.01 + lift * dice(n, 9)), z1 + skew), v3(s * x1, y(x1, 0.05), z1), v3(s * x1, y(x1, 0.05), z0)];
+                let (z0, z1) = (-b + u - lap, -b + u + w + lap);
+                let p = [v3(s * x0, y(x0, 0.05 + lift), z0), v3(s * x0, y(x0, 0.05 + lift * dice(n, 9)), z1), v3(s * x1, y(x1, 0.01), z1), v3(s * x1, y(x1, 0.01), z0)];
                 let p = if s > 0.0 { [p[1], p[0], p[3], p[2]] } else { p };
                 // panes along the ridge, most are blind
                 let glass = r + 1 == rows && dice(h.seed * 77 + j as i32 / 6, 6) < 0.40;
@@ -176,7 +183,7 @@ pub fn hall(k: &mut Kit, h: &Hall) {
                     k.paint(Mat::Glass, [0.32, 0.45, 0.25]);
                 } else {
                     let (t, old) = (0.60 + 0.42 * dice(n, 4), dice(n / 6, 5));
-                    k.paint(Mat::Sheet, [0.38 * t, (0.32 + 0.05 * old) * t, (0.28 + 0.09 * old) * t]);
+                    k.paint(Mat::Sheet, [0.31 * t, (0.255 + 0.045 * old) * t, (0.22 + 0.08 * old) * t]);
                 }
                 let under = tone(k.col, 0.75);
                 let nrm = (p[2] - p[0]).cross(p[3] - p[1]).normalize();
@@ -268,7 +275,7 @@ pub fn sawtooth(k: &mut Kit, n: usize, w: f32, deep: f32, low: f32, high: f32, s
             }
         });
     }
-    let gate = [gap(b, 5.0, 0.0, 4.4, 0.0), gap(b - 9.0, 3.0, 1.3, 2.4, 0.0), gap(b + 9.0, 3.0, 1.3, 2.4, 0.0)];
+    let gate = [gap(b, 5.6, 0.0, 4.4, 0.0), gap(b - 9.0, 3.0, 1.3, 2.4, 0.0), gap(b + 9.0, 3.0, 1.3, 2.4, 0.0)];
     for s in [1.0f32, -1.0] {
         let f = Affine3A::from_rotation_y(FRAC_PI_2 * s) * Affine3A::from_translation(v3(-b, 0.0, a));
         k.within(f, |k| {
@@ -287,7 +294,7 @@ pub fn sawtooth(k: &mut Kit, n: usize, w: f32, deep: f32, low: f32, high: f32, s
             let n0 = seed * 500 + (i * 32 + j) as i32;
             let torn = 0.5 + 0.5 * places::noise2(i as f32 / 1.6, j as f32 / 1.9, seed as f32);
             if torn > 0.30 {
-                k.paint(Mat::Sheet, tone([0.42, 0.355, 0.31], 0.66 + 0.40 * dice(n0, 1)));
+                k.paint(Mat::Sheet, tone([0.34, 0.285, 0.25], 0.66 + 0.40 * dice(n0, 1)));
                 let (l, r) = (x0 + 0.06 * w, x0 + w - 0.02);
                 let under = (Mat::Sheet, [0.42, 0.40, 0.38]);
                 plate(k, [v3(l, high, z0 + d - 0.012), v3(r, low + 0.06, z0 + d - 0.012), v3(r, low + 0.06, z0 + 0.012), v3(l, high, z0 + 0.012)], 0.05, under);
@@ -487,7 +494,7 @@ pub fn chimney(k: &mut Kit, h: f32, r: f32, seed: i32) {
 pub fn old_furnace(k: &mut Kit) {
     let from = k.v.len();
     let foot = k.at.translation.y;
-    let g = [gap(5.5, 4.8, 0.0, 5.2, 2.2)];
+    let g = [gap(5.5, 5.6, 0.0, 5.2, 2.0)];
     k.paint(Mat::Stone, [0.60, 0.56, 0.50]);
     super::house::walls(k, 5.5, 5.5, 2.0, [&g, &g, &g, &g], 0.0, -0.6, &|_, _| 7.9, Some([0.58, 0.55, 0.50]));
     // iron ties, the vault inside, coping and the mouth
@@ -496,7 +503,7 @@ pub fn old_furnace(k: &mut Kit) {
     k.paint(Mat::Concrete, tone(CEMENT, 0.9));
     k.block(v3(-5.75, 7.85, -5.75), v3(5.75, 8.25, 5.75), 0.05);
     k.paint(Mat::Brick, tone(BRICK, 0.8));
-    k.lathe(Vec3::ZERO, Vec3::Y, &[(2.0, 8.2), (2.0, 9.7), (1.45, 9.7), (1.45, 8.5), (0.0, 8.5)], 20);
+    k.lathe(Vec3::ZERO, Vec3::Y, &[(0.0, 8.2), (2.0, 8.2), (2.0, 9.7), (1.45, 9.7), (1.45, 8.5), (0.0, 8.5)], 20);
     steel(k, DARK, 0.75);
     for y in [5.9f32, 7.1] {
         for s in [-1.0f32, 1.0] {

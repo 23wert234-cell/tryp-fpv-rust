@@ -277,7 +277,7 @@ void main() {
     // moss in cushions, most low on the slope
     float vein = texture2D(Nrm, vec2(uv.x * 0.37, uv.y * 0.023 + 0.7)).b;
     float spot = texture2D(Nrm, uv * SCALE * 0.21 + vec2(0.41, 0.73)).b;
-    float eaten = smoothstep(-0.02, 0.10, (vein - 0.44) * 1.2 + (spot - big.b) * 1.1);
+    float eaten = smoothstep(-0.02, 0.10, (vein - 0.44) * 1.2 + (spot - big.b) * 1.1 + 0.025);
     c = mix(c, vec3(0.150, 0.066, 0.032) * (0.55 + 0.9 * t.r / MEAN) * (0.75 + 0.5 * spot), 0.78 * eaten);
     float cushion = smoothstep(0.02, 0.07, (big.b - 0.44) - (spot - 0.44) * 0.6) * smoothstep(0.5, 0.8, N.y);
     c = mix(c, vec3(0.072, 0.082, 0.026) * (0.5 + n.b), 0.70 * cushion);
