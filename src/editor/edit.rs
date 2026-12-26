@@ -116,6 +116,8 @@ pub struct Edit {
     /// numbers of the objects left out of the world meanwhile
     hidden: bool,
     changed: Option<f64>,
+    /// the player was told that it cannot be saved
+    lost: bool,
     unsaved: bool,
     /// a new map whose landscape is still being chosen
     making: bool,
@@ -303,6 +305,7 @@ impl Edit {
             shown: Vec::new(),
             hidden: false,
             changed: None,
+            lost: false,
             unsaved: false,
             making: false,
             remake: None,
@@ -338,19 +341,32 @@ impl Edit {
         self.note = (s.into(), get_time() + 5.0, c);
     }
 
-    /// Saves it if anything changed.
-    pub fn keep(&mut self) {
+    /// Saves it if anything changed. False if that did not work.
+    pub fn keep(&mut self) -> bool {
         self.changed = None;
-        if !self.unsaved {
-            return;
+        if !self.unsaved || self.making {
+            return true;
         }
         if self.file.is_empty() {
             self.file = store::free(&self.map.name, &store::list().0);
         }
         match store::save(&self.file, &self.map) {
-            Ok(()) => self.unsaved = false,
-            Err(t) => self.say(t, RED),
+            Ok(()) => (self.unsaved, self.lost) = (false, false),
+            // (it stays until something else is said)
+            Err(t) => self.note = (t, f64::INFINITY, RED),
         }
+        !self.unsaved
+    }
+
+    /// Before the editor is left: may it go? Not at once if the map could not
+    /// be saved, but if the player asks a second time.
+    pub fn may_go(&mut self) -> bool {
+        let go = self.keep() || self.lost;
+        if !go {
+            self.lost = true;
+            self.note.0 += "  -  EXIT AGAIN TO LEAVE WITHOUT SAVING";
+        }
+        go
     }
 
     /// Back on the screen after a test flight.
@@ -2124,6 +2140,8 @@ mod tests {
 
     fn flat(_: f32, _: f32) -> f32 {
         0.0
+    }
+
     /// A map above the limit cannot be opened again, so none may grow there.
     #[test]
     fn nothing_grows_beyond_the_budget() {
@@ -2145,6 +2163,17 @@ mod tests {
         assert!(super::super::pack::read(&super::super::pack::write(&m, false)).is_err());
     }
 
+    #[test]
+    fn a_map_that_cannot_be_saved_is_not_thrown_away_at_once() {
+        let dir = crate::saves::test_dir("editor");
+        let mut e = Edit::open(String::new(), Map::new(0, Default::default()));
+        e.unsaved = true;
+        // a file where the folder of the maps should be
+        std::fs::write(dir.join("custom_maps"), b"").unwrap();
+        assert!(!e.may_go());
+        assert!(e.may_go(), "nobody is kept in the editor");
+        std::fs::remove_file(dir.join("custom_maps")).unwrap();
+        assert!(e.may_go() && !e.unsaved);
     }
 
     fn gate(x: i32, z: i32) -> Spot {

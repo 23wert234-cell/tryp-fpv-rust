@@ -524,12 +524,21 @@ impl Shelf {
         }
     }
 
-    /// The editor is closed: its map is saved and on the page.
-    pub fn close(&mut self) {
+    /// The editor is closed: its map is saved and on the page. False if it could not be saved: the player is told and decides.
+    pub fn close(&mut self) -> bool {
+        if !self.may_go() {
+            return false;
+        }
         let file = self.edit.as_ref().map(|e| e.file.clone()).unwrap_or_default();
         self.leave();
         self.load();
         self.at = self.maps.iter().position(|e| e.file == file).unwrap_or(0);
+        true
+    }
+
+    /// Nothing is lost if the program ends now, or the player knows.
+    pub fn may_go(&mut self) -> bool {
+        self.edit.as_mut().is_none_or(|e| e.may_go())
     }
 
     pub fn entry(&self) -> Option<WorldEntry> {

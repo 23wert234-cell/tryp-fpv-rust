@@ -29,6 +29,8 @@ pub fn put(p: &Path, b: impl AsRef<[u8]>) -> std::io::Result<()> {
 /// Writes one of the player's files where that is possible, and says where.
 pub fn write(name: &str, b: impl AsRef<[u8]>) -> Option<PathBuf> {
     data_paths(name).into_iter().find(|p| put(p, &b).is_ok())
+}
+
 /// The first of the player's files of this name that `get` understands. One
 /// that it does not is about to be written over: it is kept beside, as `.bad`.
 pub fn read<T>(name: &str, get: impl Fn(&[u8]) -> Option<T>) -> Option<T> {

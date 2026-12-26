@@ -19284,8 +19284,7 @@ async fn main() {
                         shelf.remake();
                         start_race = true;
                     }
-                    editor::edit::Act::Close => {
-                        shelf.close();
+                    editor::edit::Act::Close => if shelf.close() {
                         photo = false;
                         menu = true;
                         (menu_tab, menu_sub, menu_sel, menu_from_race) = (3, shelf::GAME, 0, false);
