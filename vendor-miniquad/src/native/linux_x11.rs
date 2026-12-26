@@ -148,6 +148,9 @@ impl X11Display {
                 event_handler.window_restored_event();
             }
             10 => {
+                // a key let go in another window tells nobody: without this
+                // its next press here was taken for a repeated one
+                self.repeated_keycodes = [false; 256];
                 event_handler.window_minimized_event();
             }
             22 => {
