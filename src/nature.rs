@@ -48,12 +48,9 @@ pub fn biome(world: &str) -> Biome {
         crate::minigames::arena::DUNES => b(0.10, 0.36, olive, [0.66, 0.54, 0.30], 0.85, 0.0, 200, 30, 42.0, [0.07, 0.29, 0.33]),
         // straw poking through the snow; its lakes would be frozen over
         places::FROST => b(0.10, 0.34, [0.52, 0.47, 0.34], [0.62, 0.57, 0.44], 0.7, 0.0, 120, 200, 0.0, pond),
-        "Forges" => b(0.24, 0.38, olive, straw, 0.55, 0.02, 160, 40, 40.0, pond),
         // mown turf
         "Alizol" | crate::minigames::arena::LEA => b(0.92, 0.34, meadow, straw, 0.25, 0.22, 240, 160, 60.0, pond),
-        "CementFactory" | crate::minigames::arena::YARD => b(0.14, 0.32, olive, straw, 0.65, 0.02, 120, 50, 46.0, turquoise),
-        // derelict and overgrown
-        "MegaBando" => b(0.95, 0.55, lush, straw, 0.30, 0.15, 420, 160, 55.0, pond),
+        crate::minigames::arena::YARD => b(0.14, 0.32, olive, straw, 0.65, 0.02, 120, 50, 46.0, turquoise),
         "ChinaRace" => b(0.92, 0.28, lush, straw, 0.15, 0.10, 220, 100, 55.0, pond),
         "IronMine" => b(0.20, 0.38, olive, straw, 0.60, 0.02, 200, 80, 50.0, [0.20, 0.20, 0.33]),
         "SpecialBeef" => b(0.96, 0.44, meadow, straw, 0.25, 0.18, 240, 120, 60.0, pond),

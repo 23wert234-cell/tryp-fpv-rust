@@ -20,14 +20,13 @@ const PLANKS: usize = 5;
 const GRAVEL: usize = 6;
 pub const ROCK: usize = 7;
 
-/// Kinds of windows; the shader has the same numbers.
+/// Kinds of windows; the shader has the same numbers (4 is free).
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Look {
     Bare = 0,
     Home = 1,
     Works = 2,
     Office = 3,
-    Ruin = 4,
     Slit = 5,
     Shed = 6,
     Glass = 7,
@@ -42,7 +41,6 @@ impl Look {
             Look::Home => (2.8, 3.0),
             Look::Works => (4.2, 4.5),
             Look::Office => (1.6, 3.4),
-            Look::Ruin => (3.2, 3.3),
             Look::Slit => (4.4, 4.6),
             Look::Shed => (3.0, 4.8),
             Look::Glass => (1.4, 3.2),
@@ -55,7 +53,6 @@ impl Look {
 #[derive(Clone, Copy, PartialEq)]
 enum Place {
     Works,
-    Ruin,
     Homes,
     City,
     Castle,
@@ -63,7 +60,6 @@ enum Place {
 
 fn place_of(world: &str) -> Place {
     match world {
-        "MegaBando" | "Forges" => Place::Ruin,
         "Alizol" | crate::minigames::arena::LEA | "ChinaRace" => Place::City,
         "Bardwell" | "61RA" | "SpecialBeef" | "Fjordland" | crate::minigames::arena::BOWL => Place::Homes,
         "Disney" => Place::Castle,
@@ -135,8 +131,6 @@ fn skin(c: Vec3, sz: Vec3, col: Color, world: &str) -> Skin {
     }
     match place {
         Place::Castle => of(STONE, [0.80, 0.86, 1.0], full),
-        Place::Ruin if world == "Forges" && h > 0.45 => of(BRICK, [0.94, 0.88, 0.84], full),
-        Place::Ruin => of(CONCRETE, pick(&[[0.96, 0.95, 0.90], [0.86, 0.87, 0.84], [1.0, 0.96, 0.88]]), full),
         Place::Works if h > 0.62 => of(BRICK, [1.0, 0.94, 0.90], full),
         Place::Works => of(CONCRETE, pick(&[[1.0, 0.98, 0.93], [0.90, 0.92, 0.93]]), full),
         Place::City | Place::Homes => {
@@ -165,7 +159,6 @@ fn look(c: Vec3, sz: Vec3, s: &Skin, world: &str) -> Look {
         (_, STEEL) if place == Place::City => Look::Glass,
         (_, STEEL) => if h > 0.35 && sz.y > 6.5 { Look::Shed } else { Look::Bare },
         (Place::Castle, _) => Look::Slit,
-        (Place::Ruin, _) => if h > 0.7 { Look::Works } else { Look::Ruin },
         (Place::Works, _) => Look::Works,
         (Place::City, _) => if h > 0.4 { Look::Office } else { Look::Home },
         (Place::Homes, _) => Look::Home,
@@ -373,8 +366,8 @@ pub fn outer_skin(world: &str, r: f32) -> (Skin, Look) {
     match place_of(world) {
         Place::City if r > 0.55 => (Skin { mat: STEEL, tint: [0.62, 0.68, 0.74] }, Look::Glass),
         Place::City => (Skin { mat: PLASTER, tint: pale }, Look::Office),
-        Place::Works | Place::Ruin if r > 0.5 => (Skin { mat: STEEL, tint: pick(&[[0.80, 0.82, 0.80], [0.56, 0.66, 0.74], [0.86, 0.80, 0.70]]) }, Look::Shed),
-        Place::Works | Place::Ruin => (Skin { mat: CONCRETE, tint: [0.92, 0.91, 0.87] }, Look::Works),
+        Place::Works if r > 0.5 => (Skin { mat: STEEL, tint: pick(&[[0.80, 0.82, 0.80], [0.56, 0.66, 0.74], [0.86, 0.80, 0.70]]) }, Look::Shed),
+        Place::Works => (Skin { mat: CONCRETE, tint: [0.92, 0.91, 0.87] }, Look::Works),
         _ => (Skin { mat: PLASTER, tint: pale }, Look::Home),
     }
 }
@@ -575,7 +568,6 @@ const WALL_FS: &str = r#"
         if (kind > 6.5) { cell = vec2(1.4, 3.2); w = vec4(0.66, 0.05, 3.12, 0.03); pane = vec2(9.0, 2.2); frame = vec3(0.30, 0.32, 0.34); lit_k = 0.32; }
         else if (kind > 5.5) { cell = vec2(3.0, 4.8); w = vec4(1.30, 3.30, 4.25, 0.06); pane = vec2(0.65, 9.0); frame = vec3(0.42, 0.44, 0.45); lit_k = 0.10; }
         else if (kind > 4.5) { cell = vec2(4.4, 4.6); w = vec4(0.24, 1.50, 3.05, 0.34); pane = vec2(9.0); lit_k = 0.10; }
-        else if (kind > 3.5) { cell = vec2(3.2, 3.3); w = vec4(0.84, 0.92, 2.62, 0.30); pane = vec2(0.56, 0.85); frame = vec3(0.36, 0.33, 0.29); lit_k = 0.0; }
         else if (kind > 2.5) { cell = vec2(1.6, 3.4); w = vec4(0.74, 0.92, 2.76, 0.10); pane = vec2(9.0, 1.35); frame = vec3(0.40, 0.42, 0.44); lit_k = 0.32; }
         else if (kind > 1.5) { cell = vec2(4.2, 4.5); w = vec4(1.62, 1.35, 3.92, 0.16); pane = vec2(0.54, 0.515); frame = vec3(0.24, 0.27, 0.27); lit_k = 0.12; }
         vec2 g = uv / cell;
@@ -627,16 +619,7 @@ const WALL_FS: &str = r#"
         float curtain = kind < 1.5 ? step(0.62, dice.y) : 0.0;
         room = mix(room, vec3(0.42, 0.40, 0.36) * (0.8 + 0.2 * sin(q.x * 40.0)), curtain * step(w.x * (0.35 + 0.5 * dice.z), abs(q.x)));
         glass = 1.0;
-        if (kind > 3.5 && kind < 4.5) {
-            // empty, a few panes left, some boarded up
-            glass = step(0.80, pd) * step(0.45, dice.x);
-            bar *= step(0.35, dice.z);
-            room *= 0.55;
-            if (dice.y > 0.80) {
-                room = vec3(0.34, 0.28, 0.20) * (0.72 + 0.4 * noise(vec2(q.x * 1.3, q.y * 14.0))) * (0.6 + 0.4 * step(0.08, fract(q.y * 4.2)));
-                glass = 0.0; bar = 0.0;
-            }
-        } else if (kind > 1.5 && kind < 2.5) {
+        if (kind > 1.5 && kind < 2.5) {
             // blind, broken and painted panes
             glass = step(0.16, pd);
             room = mix(room, vec3(0.30, 0.35, 0.33), step(0.55, pd) * 0.5);
@@ -738,7 +721,7 @@ mod tests {
     #[test]
     fn what_is_seen_is_what_is_hit() {
         let t = Terrain { h: vec![0.0; 251 * 251] };
-        for world in ["CementFactory", "Fjordland"] {
+        for world in ["IronMine", "Fjordland"] {
             let b = build(&[HOUSE], &[], &palette_for(world), &t);
             assert!(b.meshes().all(|m| m.vertices.len() <= 16_000 && m.indices.iter().all(|&i| (i as usize) < m.vertices.len())));
             let v = all(&b);
@@ -754,12 +737,12 @@ mod tests {
     #[test]
     fn windows_fit_the_wall_and_survive_the_packing() {
         let t = Terrain { h: vec![0.0; 251 * 251] };
-        for world in ["CementFactory", "SpecialBeef", "MegaBando", "ChinaRace"] {
+        for world in ["IronMine", "SpecialBeef", "ChinaRace"] {
             let v = all(&build(&[HOUSE], &[], &palette_for(world), &t));
             let walls: Vec<_> = v.iter().filter(|v| v.normal.y.abs() < 0.1).map(unpack).filter(|w| (1..=7).contains(&w.0)).collect();
             assert!(!walls.is_empty(), "{world}: a blind building");
             for (k, cols, rows) in walls {
-                let l = [Look::Home, Look::Works, Look::Office, Look::Ruin, Look::Slit, Look::Shed, Look::Glass][k - 1];
+                let l = [Look::Home, Look::Works, Look::Office, Look::Bare, Look::Slit, Look::Shed, Look::Glass][k - 1];
                 assert_eq!(l as usize, k);
                 let (w, h) = l.grid();
                 assert!(cols >= 1 && rows >= 1 && cols as f32 * w <= 16.0 && rows as f32 * h <= 19.0, "{world} {l:?} {cols}x{rows}");
@@ -768,7 +751,7 @@ mod tests {
         // no windows on sheds and poles
         let pole = (Vec3::new(0.0, 10.0, 0.0), Vec3::new(1.0, 21.0, 1.0), HOUSE.2);
         let low = (Vec3::new(50.0, 1.0, 0.0), Vec3::new(8.0, 4.0, 8.0), HOUSE.2);
-        assert!(all(&build(&[pole, low], &[], &palette_for("CementFactory"), &t)).iter().map(unpack).all(|w| !(1..=7).contains(&w.0)));
+        assert!(all(&build(&[pole, low], &[], &palette_for("IronMine"), &t)).iter().map(unpack).all(|w| !(1..=7).contains(&w.0)));
     }
 
     #[test]
@@ -804,7 +787,7 @@ mod tests {
     fn things_have_the_corners_they_are_drawn_with() {
         // (the smallest and the largest there are)
         for (sp, r) in [(Species::Crate, 1.0), (Species::Crate, 1.8), (Species::Barrier, 1.2), (Species::Barrier, 1.8)] {
-            let (cubes, _) = bake_obstacles(&[Obstacle::new(Vec3::new(5.0, 30.0, -7.0), r, sp)], &palette_for("Forges"));
+            let (cubes, _) = bake_obstacles(&[Obstacle::new(Vec3::new(5.0, 30.0, -7.0), r, sp)], &palette_for("IronMine"));
             assert!(!cubes.is_empty());
             for (c, sz, col) in cubes {
                 assert_eq!([true, false].map(|crates| thing(c, sz, col, crates).len() as u32), [THING_FACES * 4; 2], "{sp:?} {r}");

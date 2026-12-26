@@ -484,7 +484,7 @@ impl CourseProfile {
 
 fn world_kind(world: &str) -> WorldKind {
     match world {
-        "Forges" | "CementFactory" | minigames::arena::YARD | "IronMine" | "MegaBando" | places::RUDERSDORF | places::ODER | places::QUARRY | places::FORGE | places::KILN => {
+        minigames::arena::YARD | "IronMine" | places::RUDERSDORF | places::ODER | places::QUARRY | places::FORGE | places::KILN => {
             WorldKind::Industrial
         }
         "ChinaRace" | "SpecialBeef" | places::CAMPUS | places::PARIS | places::SANTA_MONICA => WorldKind::City,
@@ -800,16 +800,10 @@ fn palette_for(world: &str) -> Palette {
     let (sky, ground, cliff) = match world {
         // warm hazy desert sky, not overcast grey
         minigames::arena::DUNES => ([0.80, 0.72, 0.58], [0.85, 0.74, 0.52], [0.80, 0.68, 0.50]),
-        // issue #217: Forges reads hot and sooty - smoky amber sky, cinder
-        // and rust ground, dark slag rock
-        "Forges" => ([0.58, 0.52, 0.48], [0.56, 0.47, 0.40], [0.44, 0.38, 0.34]),
         "Alizol" | minigames::arena::LEA => ([0.38, 0.68, 0.88], [0.58, 0.70, 0.44], [0.74, 0.70, 0.62]),
-        // issue #217: CementFactory is chalk and dust - milky sky, pale
+        // the drift yard is chalk and dust - milky sky, pale
         // limestone ground, bright quarry faces
-        "CementFactory" | minigames::arena::YARD => ([0.62, 0.66, 0.70], [0.86, 0.84, 0.78], [0.80, 0.79, 0.74]),
-        // issue #217: MegaBando is a derelict mega-site gone back to
-        // nature - grey-green overcast, moss and weeds, stained concrete
-        "MegaBando" => ([0.52, 0.58, 0.60], [0.44, 0.50, 0.32], [0.52, 0.54, 0.48]),
+        minigames::arena::YARD => ([0.62, 0.66, 0.70], [0.86, 0.84, 0.78], [0.80, 0.79, 0.74]),
         "ChinaRace" => ([0.44, 0.64, 0.84], [0.54, 0.68, 0.46], [0.60, 0.62, 0.64]),
         // issue #217: IronMine is iron-oxide country - pale overcast sky,
         // red ochre spoil, dark hematite rock
@@ -952,10 +946,8 @@ fn haze_for(world: &str, sky: [f32; 3]) -> [f32; 3] {
     let (k, tint) = match world {
         minigames::arena::BOWL => (0.5, [0.84, 0.88, 0.94]),
         minigames::arena::DUNES => (0.45, [0.95, 0.85, 0.68]),
-        "Forges" => (0.45, [0.80, 0.64, 0.50]),
         "IronMine" => (0.4, [0.78, 0.66, 0.60]),
-        "CementFactory" | minigames::arena::YARD => (0.55, [0.88, 0.88, 0.86]),
-        "MegaBando" => (0.5, [0.74, 0.78, 0.74]),
+        minigames::arena::YARD => (0.55, [0.88, 0.88, 0.86]),
         "SpecialBeef" => (0.5, [0.80, 0.82, 0.84]),
         "Alizol" | minigames::arena::LEA => (0.5, [0.86, 0.90, 0.92]),
         "ChinaRace" => (0.55, [0.86, 0.90, 0.90]),
@@ -998,15 +990,12 @@ const GROUND_TEX: &[(&str, &str)] = &[
     // (only for the colour of its dust; also what a world without one gets)
     ("QuarryWorks", "assets/look/low/gravel_c.jpg"),
     (minigames::arena::DUNES, "assets/look/low/grit_c.jpg"),
-    ("CementFactory", "assets/ground_cement.png"),
     (minigames::arena::YARD, "assets/ground_cement.png"),
     ("ChinaRace", "assets/ground_chinacourse.png"),
     ("Alizol", "assets/ground_alizol.png"),
     (minigames::arena::LEA, "assets/ground_alizol.png"),
-    ("MegaBando", "assets/ground_megabando.png"),
     ("IronMine", "assets/ground_ironmine.png"),
     ("SpecialBeef", "assets/ground_specialbeef.png"),
-    ("Forges", "assets/ground_forges.png"),
     ("Fjordland", "assets/ground_alpine.png"),
     (minigames::arena::BOWL, "assets/ground_alpine.png"),
     ("Landwasser", "assets/ground_alpine.png"),
@@ -1167,11 +1156,11 @@ fn ground_tile_m(world: &str) -> f32 {
         // fine gravel / terrazzo, ~1-3 cm grains
         "ChinaRace" => 4.0,
         // cobbles and river stones, ~10-20 cm across, 20-30 per repeat
-        "Forges" | "IronMine" => 5.0,
+        "IronMine" => 5.0,
         // grass and dirt fields: clumps of ~10-30 cm
-        "MegaBando" | minigames::arena::BOWL => 6.0,
+        minigames::arena::BOWL => 6.0,
         // asphalt / concrete slabs with cracks, joints 1-2 m apart
-        "CementFactory" | minigames::arena::YARD => 8.0,
+        minigames::arena::YARD => 8.0,
         // sand ripples; snow road with tyre tracks (2048x1024 source)
         minigames::arena::DUNES => 8.0,
         // grass-card texture with a vertical gradient: small repeats band
@@ -1742,7 +1731,7 @@ fn build_terrain(grass: &Texture2D, cliff: &Texture2D, pal: &Palette) -> (Mesh, 
                 minigames::arena::BOWL => (120.0, 8.0, 24.0, 0.08),
                 "ChinaRace" => (26.0, 10.0, 30.0, 0.25),
                 minigames::arena::DUNES => (42.0, 12.0, 46.0, 0.12),
-                "IronMine" | "CementFactory" | minigames::arena::YARD | "Forges" => (110.0, 30.0, 70.0, 0.9),
+                "IronMine" | minigames::arena::YARD => (110.0, 30.0, 70.0, 0.9),
                 _ => (96.0, 44.0, 60.0, 0.8),
             };
             let wall = ss((rr - 430.0) / 210.0)
@@ -9323,102 +9312,7 @@ fn specialbeef_dressing(out: &mut Vec<Landmark>, put: &dyn Fn(&mut Vec<Landmark>
     }
 }
 
-/// MegaBando identity (issue #217): the "bando" itself - a gutted
-/// five-storey concrete skeleton with missing slabs and rebar stubs, a
-/// toppling water tower, graffiti walls, and course-side rubble, burnt-out
-/// car shells, oil drums and broken fences every 75 m outside the
-/// keep-clear band.
-fn megabando_dressing(out: &mut Vec<Landmark>, put: &dyn Fn(&mut Vec<Landmark>, f32, f32, f32, f32, f32, f32, Color), corridor: f32) {
-    let conc = Color::new(0.56, 0.56, 0.52, 1.0);
-    let stain = Color::new(0.40, 0.41, 0.37, 1.0);
-    let moss = Color::new(0.30, 0.40, 0.20, 1.0);
-    let rust = Color::new(0.45, 0.27, 0.18, 1.0);
-    let rebar = Color::new(0.35, 0.22, 0.16, 1.0);
-    // the skeleton: 4 x 3 column grid, five floors, slabs missing here
-    // and there, rebar sticking out of the top
-    let (bx, bz) = (-120.0f32, -560.0f32);
-    for i in 0..4 {
-        for j in 0..3 {
-            let (x, z) = (bx - 21.0 + i as f32 * 14.0, bz - 14.0 + j as f32 * 14.0);
-            let floors = if (i + j) % 4 == 3 { 4 } else { 5 };
-            put(out, x, z, 0.0, 1.2, floors as f32 * 4.0, 1.2, conc);
-            put(out, x, z, floors as f32 * 4.0, 0.15, 1.6, 0.15, rebar);
-        }
-    }
-    for f in 1..=5 {
-        for i in 0..3 {
-            if (f * 7 + i * 3) % 5 == 0 {
-                continue; // a missing slab
-            }
-            let x = bx - 14.0 + i as f32 * 14.0;
-            let col = if f == 5 { moss } else if (f + i) % 2 == 0 { conc } else { stain };
-            put(out, x, bz, f as f32 * 4.0 - 0.4, 14.2, 0.4, 29.0, col);
-        }
-    }
-    // water tower toppling toward the site: legs step sideways as they rise
-    for k in 0..5 {
-        let t = k as f32;
-        put(out, 115.0 + t * 1.2, -760.0, t * 4.0, 1.0, 4.0, 1.0, rust);
-        put(out, 121.0 + t * 1.2, -760.0, t * 4.0, 1.0, 4.0, 1.0, rust);
-    }
-    put(out, 124.0, -760.0, 20.0, 9.0, 6.0, 9.0, rust);
-    put(out, 124.0, -760.0, 26.0, 7.0, 1.4, 7.0, stain);
-    // graffiti walls: bright panels on stained concrete
-    let tags = [
-        Color::new(0.90, 0.20, 0.55, 1.0),
-        Color::new(0.20, 0.75, 0.90, 1.0),
-        Color::new(0.95, 0.80, 0.15, 1.0),
-        Color::new(0.35, 0.85, 0.30, 1.0),
-    ];
-    for (k, z) in [-880.0f32, -1010.0, -1150.0].into_iter().enumerate() {
-        let sd = if k % 2 == 0 { -1.0 } else { 1.0 };
-        let x = sd * (corridor * 0.5 + 30.0);
-        put(out, x, z, 0.0, 1.0, 4.5, 30.0, stain);
-        for t in 0..3 {
-            put(out, x - sd * 0.55, z - 9.0 + t as f32 * 9.0, 0.6 + (t % 2) as f32 * 0.8, 0.1, 2.2, 5.5, tags[(k + t) % 4]);
-        }
-    }
-    // course-side dressing every 75 m, alternating sides
-    let off = corridor * 0.5 + 8.0;
-    for i in 0..24 {
-        let z = -120.0 - i as f32 * 75.0;
-        let sd = if i % 2 == 0 { 1.0 } else { -1.0 };
-        let dx = sd * off;
-        match i % 4 {
-            0 => {
-                // rubble pile with a slab chunk on top
-                put(out, dx, z, 0.0, 6.0, 1.2, 5.0, stain);
-                put(out, dx + sd * 0.6, z, 1.2, 3.4, 0.9, 3.0, conc);
-                put(out, dx - sd * 1.0, z + 1.0, 2.1, 2.0, 0.4, 1.6, conc);
-            }
-            1 => {
-                // burnt-out car shell
-                put(out, dx, z, 0.3, 2.0, 1.0, 4.4, Color::new(0.22, 0.17, 0.14, 1.0));
-                put(out, dx, z - 0.3, 1.3, 1.8, 0.8, 2.2, Color::new(0.30, 0.20, 0.15, 1.0));
-                put(out, dx, z, 0.0, 1.8, 0.3, 3.4, Color::new(0.10, 0.10, 0.10, 1.0));
-            }
-            2 => {
-                // oil drums, one on its side
-                for (k, (ox, oz)) in [(0.0f32, 0.0f32), (1.0, 0.6), (-0.2, 1.2)].into_iter().enumerate() {
-                    let c = if k == 1 { Color::new(0.20, 0.36, 0.55, 1.0) } else { rust };
-                    put(out, dx + sd * ox, z + oz, 0.0, 0.9, 1.2, 0.9, c);
-                }
-                put(out, dx + sd * 1.6, z - 1.0, 0.0, 1.2, 0.9, 0.9, rust);
-            }
-            _ => {
-                // broken chain-link fence: posts and leaning panels
-                for k in 0..3 {
-                    let pz = z - 6.0 + k as f32 * 6.0;
-                    put(out, dx, pz, 0.0, 0.2, 2.6 - (k % 2) as f32 * 0.8, 0.2, Color::new(0.50, 0.52, 0.54, 1.0));
-                }
-                put(out, dx, z - 3.0, 0.4, 0.08, 1.9, 5.6, Color::new(0.58, 0.60, 0.62, 1.0));
-                put(out, dx + sd * 0.8, z + 3.0, 0.0, 0.4, 0.6, 5.6, Color::new(0.58, 0.60, 0.62, 1.0));
-            }
-        }
-    }
-}
-
-/// CementFactory identity (issue #217): a rotary kiln on piers running
+/// Round the drift yard (issue #217): a rotary kiln on piers running
 /// down from a preheater tower of stacked cyclones, a clinker dome, a
 /// covered conveyor bridge, terraced limestone benches, and course-side
 /// cement-bag pallets, concrete pipe sections and mixer drums every 85 m
@@ -9613,89 +9507,6 @@ fn cal_phase1_pick(sel: usize, devices: usize) -> CalPick {
         CalPick::NeedDevice
     } else {
         CalPick::Calibrate
-    }
-}
-
-/// molten metal: the brightest orange a vertex colour can carry
-const MOLTEN: Color = Color::new(1.0, 0.46, 0.10, 1.0);
-
-/// Forges identity (issue #217): a stack yard of three tall chimneys over
-/// glowing furnace pits, a blast furnace with its hot-blast stoves and
-/// skip incline, slag heaps with molten runs, and course-side ladle cars,
-/// ingot stacks and pipe racks every 80 m, all outside the race line's
-/// keep-clear band. `put` is build_landmarks' course-relative box placer.
-fn forges_dressing(out: &mut Vec<Landmark>, put: &dyn Fn(&mut Vec<Landmark>, f32, f32, f32, f32, f32, f32, Color), corridor: f32) {
-    let soot = Color::new(0.16, 0.15, 0.15, 1.0);
-    let brick = Color::new(0.50, 0.30, 0.24, 1.0);
-    let rust = Color::new(0.46, 0.26, 0.16, 1.0);
-    let steel = Color::new(0.36, 0.37, 0.39, 1.0);
-    let slag = Color::new(0.22, 0.20, 0.20, 1.0);
-    // stack yard: three chimneys, sooty caps, a furnace and glow pit each
-    for (k, h) in [38.0f32, 46.0, 34.0].into_iter().enumerate() {
-        let z = -500.0 - k as f32 * 26.0;
-        put(out, -115.0, z, 0.0, 4.6, h, 4.6, brick);
-        put(out, -115.0, z, h, 5.4, 2.0, 5.4, soot);
-        put(out, -103.0, z, 0.0, 9.0, 7.0, 8.0, soot);
-        put(out, -98.4, z, 1.0, 0.4, 2.6, 4.0, MOLTEN);
-        put(out, -94.0, z, 0.0, 5.0, 0.3, 5.0, MOLTEN);
-    }
-    // blast furnace: tapering shell, top gas main, three stoves, skip incline
-    let mut lift = 0.0;
-    for (w, h) in [(14.0f32, 10.0f32), (11.0, 10.0), (8.5, 8.0), (6.0, 6.0)] {
-        put(out, 125.0, -720.0, lift, w, h, w, rust);
-        lift += h;
-    }
-    put(out, 125.0, -720.0, lift, 2.0, 6.0, 2.0, soot);
-    put(out, 118.0, -720.0, 8.0, 0.6, 2.0, 5.0, MOLTEN);
-    for k in 0..3 {
-        put(out, 145.0, -735.0 + k as f32 * 15.0, 0.0, 6.0, 26.0, 6.0, steel);
-        put(out, 145.0, -735.0 + k as f32 * 15.0, 26.0, 6.6, 1.2, 6.6, soot);
-    }
-    for k in 0..7 {
-        let t = k as f32;
-        put(out, 100.0 - t * 4.0, -720.0, t * 4.4, 4.2, 1.2, 3.0, steel);
-    }
-    // slag heaps with molten runs down their tops
-    for (k, (dx, z, w)) in [(-105.0f32, -860.0f32, 30.0f32), (-135.0, -900.0, 22.0), (-100.0, -935.0, 18.0)].into_iter().enumerate() {
-        let mut l = 0.0;
-        let mut ww = w;
-        for _ in 0..4 {
-            put(out, dx, z, l, ww, 3.0, ww * 0.8, slag);
-            l += 3.0;
-            ww *= 0.72;
-        }
-        put(out, dx + w * 0.1 * k as f32, z, l, ww * 0.6, 0.25, w * 0.55, MOLTEN);
-    }
-    // course-side dressing every 80 m, alternating sides, outside the
-    // keep-clear band of the race line
-    let off = corridor * 0.5 + 8.0;
-    for i in 0..22 {
-        let z = -130.0 - i as f32 * 80.0;
-        let sd = if i % 2 == 0 { 1.0 } else { -1.0 };
-        let dx = sd * off;
-        match i % 3 {
-            0 => {
-                // ladle car on a short rail spur, glowing at the brim
-                put(out, dx, z, 0.0, 1.2, 0.3, 14.0, steel);
-                put(out, dx, z, 0.3, 3.0, 1.2, 4.0, soot);
-                put(out, dx, z, 1.5, 3.4, 2.6, 3.4, rust);
-                put(out, dx, z, 4.1, 2.8, 0.2, 2.8, MOLTEN);
-            }
-            1 => {
-                // ingot stacks on a pallet
-                put(out, dx, z, 0.0, 4.0, 0.3, 3.0, Color::new(0.40, 0.32, 0.22, 1.0));
-                for l in 0..3 {
-                    put(out, dx, z, 0.3 + l as f32 * 0.5, 3.6 - l as f32 * 0.6, 0.5, 2.6, steel);
-                }
-            }
-            _ => {
-                // pipe rack: two posts and a pipe run along the course
-                put(out, dx, z - 5.0, 0.0, 0.6, 5.0, 0.6, steel);
-                put(out, dx, z + 5.0, 0.0, 0.6, 5.0, 0.6, steel);
-                put(out, dx, z, 5.0, 1.0, 1.0, 12.0, rust);
-                put(out, dx + sd * 1.2, z, 4.6, 0.7, 0.7, 12.0, steel);
-            }
-        }
     }
 }
 
@@ -9910,7 +9721,7 @@ fn build_landmarks(pal: &Palette, terrain: &Terrain) -> Vec<Landmark> {
             }
             alizol_dressing(&mut out, &put, prof.corridor);
         }
-        "CementFactory" | minigames::arena::YARD => {
+        minigames::arena::YARD => {
             let white = Color::new(0.85, 0.85, 0.83, 1.0);
             let conc = Color::new(0.55, 0.54, 0.52, 1.0);
             let brick = Color::new(0.55, 0.35, 0.28, 1.0);
@@ -9935,29 +9746,6 @@ fn build_landmarks(pal: &Palette, terrain: &Terrain) -> Vec<Landmark> {
             put(&mut out, -45.0, -340.0, 0.0, 2.0, 4.0, 30.0, conc);
             put(&mut out, -60.0, -340.0, 0.0, 8.0, 6.0, 8.0, rust); // SM_Annexe_Funnel
             ironmine_dressing(&mut out, &put, prof.corridor);
-        }
-        "Forges" => {
-            let dark = Color::new(0.25, 0.26, 0.27, 1.0);
-            let brick = Color::new(0.55, 0.35, 0.28, 1.0);
-            let conc = Color::new(0.55, 0.54, 0.52, 1.0);
-            for i in 0..3 {
-                put(&mut out, 70.0 + i as f32 * 12.0, -300.0, 0.0, 8.0, 10.0, 8.0, dark); // furnaces
-            }
-            put(&mut out, 90.0, -340.0, 0.0, 5.0, 32.0, 5.0, brick); // SM_Chimney
-            put(&mut out, -70.0, -320.0, 0.0, 30.0, 8.0, 14.0, conc); // SM_Vault_Roof
-            put(&mut out, -70.0, -320.0, 8.0, 31.0, 1.5, 15.0, dark);
-            forges_dressing(&mut out, &put, prof.corridor);
-        }
-        "MegaBando" => {
-            let steel = Color::new(0.42, 0.44, 0.46, 1.0);
-            let conc = Color::new(0.55, 0.54, 0.52, 1.0);
-            let wood = Color::new(0.45, 0.34, 0.24, 1.0);
-            put(&mut out, 60.0, -280.0, 0.0, 6.0, 8.0, 6.0, steel); // SM_Cage_Stairs
-            put(&mut out, 66.0, -280.0, 0.0, 4.0, 4.0, 3.0, conc);
-            for i in 0..3 {
-                put(&mut out, -60.0, -300.0 + i as f32 * 10.0, 0.0, 8.0, 4.0, 5.0, wood); // stalls
-            }
-            megabando_dressing(&mut out, &put, prof.corridor);
         }
         "ChinaRace" => {
             let white = Color::new(0.85, 0.85, 0.83, 1.0);
@@ -19426,14 +19214,10 @@ async fn main() {
                 160
             } else if rain {
                 320
-            } else if cur_pal.world == "Forges" {
-                110
             } else if cur_pal.world == "IronMine" {
                 90
-            } else if matches!(cur_pal.world.as_str(), "CementFactory" | minigames::arena::YARD) {
+            } else if cur_pal.world == minigames::arena::YARD {
                 60
-            } else if cur_pal.world == "MegaBando" {
-                70
             } else if set_post >= 1 && !set_night && matches!(cur_pal.world.as_str(), places::COVE | places::ALPINE | places::QUARRY | places::WADI | places::FROST | places::FORGE | places::KILN | places::RIDGE) {
                 25 * set_post
             } else {
@@ -19452,15 +19236,7 @@ async fn main() {
                 wx.truncate(wxn);
                 let gt = get_time() as f32;
                 for p in wx.iter_mut() {
-                    if cur_pal.world == "Forges" {
-                        // embers drift up and sway, then respawn below
-                        p[1] -= (30.0 + p[2] * 50.0) * dt;
-                        p[0] += (gt * 1.3 + p[2] * 7.0).sin() * 18.0 * dt;
-                        if p[1] < 0.0 {
-                            p[1] += sh;
-                            p[0] = (p[0] + p[2] * 211.0).rem_euclid(sw);
-                        }
-                    } else if rain {
+                    if rain {
                         // streaks fall fast with a slight wind slant
                         p[1] += (900.0 + p[2] * 700.0) * dt;
                         p[0] += 120.0 * dt;
@@ -19471,17 +19247,7 @@ async fn main() {
                         if p[0] > sw {
                             p[0] -= sw;
                         }
-                    } else if cur_pal.world == "MegaBando" {
-                        // thistle seeds floating on the breeze
-                        p[0] += (18.0 + p[2] * 22.0) * dt;
-                        p[1] += (gt * 0.8 + p[2] * 9.0).sin() * 10.0 * dt + 3.0 * dt;
-                        if p[0] > sw {
-                            p[0] -= sw;
-                        }
-                        if p[1] > sh {
-                            p[1] -= sh;
-                        }
-                    } else if matches!(cur_pal.world.as_str(), "CementFactory" | minigames::arena::YARD) {
+                    } else if cur_pal.world == minigames::arena::YARD {
                         // big soft puffs of cement dust, barely moving
                         p[0] += (12.0 + p[2] * 16.0) * dt;
                         p[1] -= (3.0 + p[2] * 4.0) * dt;
@@ -19520,12 +19286,7 @@ async fn main() {
                     }
                 }
                 for p in &wx {
-                    if cur_pal.world == "Forges" {
-                        let fl = 0.5 + 0.5 * (gt * 9.0 + p[2] * 31.0).sin();
-                        draw_rectangle(p[0], p[1], 1.0 + p[3] * 0.6, 1.0 + p[3] * 0.6, Color::new(1.0, 0.55 + 0.25 * fl, 0.15, 0.35 + 0.4 * fl));
-                    } else if cur_pal.world == "MegaBando" {
-                        draw_circle(p[0], p[1], 1.2 + p[3] * 0.5, Color::new(0.96, 0.96, 0.92, 0.45));
-                    } else if matches!(cur_pal.world.as_str(), "CementFactory" | minigames::arena::YARD) {
+                    if cur_pal.world == minigames::arena::YARD {
                         draw_circle(p[0], p[1], 6.0 + p[3] * 7.0, Color::new(0.95, 0.94, 0.90, 0.025 + p[2] * 0.02));
                     } else if cur_pal.world == "IronMine" {
                         draw_rectangle(p[0], p[1], 2.0 + p[3], 2.0 + p[3], Color::new(0.62, 0.36, 0.26, 0.28));
@@ -21454,7 +21215,7 @@ mod tests {
 
     #[test]
     fn gates_face_the_course_and_count_forward_only() {
-        let pal = palette_for("CementFactory");
+        let pal = palette_for(minigames::arena::YARD);
         let mut gates = build_gates(1.234, &pal.course);
         for w in gates.windows(2) {
             let dir = (w[1].c - w[0].c).normalize();
@@ -21485,7 +21246,7 @@ mod tests {
 
     #[test]
     fn start_gate_holds_clock_until_crossed() {
-        let pal = palette_for("CementFactory");
+        let pal = palette_for(minigames::arena::YARD);
         let mut gates = build_gates(1.234, &pal.course);
         let t = Terrain { h: vec![0.0; 161 * 161] };
         let mut d = Drone::new();
@@ -21843,7 +21604,7 @@ mod collision_tests {
     use super::*;
 
     fn setup() -> (Vec<Gate>, Terrain, Drone) {
-        let pal = palette_for("CementFactory");
+        let pal = palette_for(minigames::arena::YARD);
         let gates = build_gates(pal.seed, &pal.course);
         let t = Terrain { h: vec![-50.0; 161 * 161] };
         let mut d = Drone::new();
@@ -22064,8 +21825,8 @@ mod collision_tests {
 
     #[test]
     fn course_ribbon_follows_the_race_line() {
-        let mut pal = palette_for("CementFactory");
-        pal.seed = course_seed("CementFactory", "");
+        let mut pal = palette_for(minigames::arena::YARD);
+        pal.seed = course_seed(minigames::arena::YARD, "");
         let n = 160;
         let h = vec![0.08f32; (n + 1) * (n + 1)];
         let (rv, ri) = course_ribbon(&pal, &h, n, 1000.0, -430.0, 12.5, 64.0);
@@ -22459,7 +22220,7 @@ mod collision_tests {
         let fwd = Quat::from_rotation_y(-WIND_DIR_DEG.to_radians()) * Vec3::NEG_Z;
         let (wr, wc) = WIND_DIR_DEG.to_radians().sin_cos();
         assert!(fwd.dot(Vec3::new(wr, 0.0, -wc)) > 0.999, "{fwd:?}");
-        let pal = palette_for("CementFactory");
+        let pal = palette_for(minigames::arena::YARD);
         let gates = build_gates(pal.seed, &pal.course);
         let t = Terrain { h: vec![0.0; 161 * 161] };
         let spots = windsock_spots(&gates, &t);
@@ -23795,38 +23556,6 @@ mod trees215_tests {
 }
 
 #[cfg(test)]
-mod forges217_tests {
-    use super::*;
-
-    #[test]
-    fn forges_has_its_own_palette_landmarks_and_clear_race_line() {
-        let f = palette_for("Forges");
-        for w in ["CementFactory", "IronMine", "MegaBando", "Fjordland"] {
-            let o = palette_for(w);
-            assert!(o.ground != f.ground && o.sky != f.sky, "Forges shares a palette with {w}");
-        }
-        let mut pal = palette_for("Forges");
-        pal.seed = course_seed("Forges", "x");
-        let terr = Terrain { h: vec![0.0; 161 * 161] };
-        let lm = build_landmarks(&pal, &terr);
-        // tall chimneys and molten glow
-        assert!(lm.iter().filter(|l| l.1.y > 35.0 && l.1.x < 6.0).count() >= 2, "chimney stacks");
-        assert!(lm.iter().filter(|l| l.2 == MOLTEN).count() >= 8, "molten glow");
-        // nothing new inside the obstacle keep-clear band of the race line
-        let clear = obstacle_profile(pal.kind).clear;
-        let mut dressing = Vec::new();
-        forges_dressing(&mut dressing, &|o: &mut Vec<Landmark>, dx, z, lift, w, h, d, col| {
-            let x = pal.course.center_x(z, pal.seed) + dx;
-            o.push((Vec3::new(x, lift + h * 0.5, z), Vec3::new(w, h, d), col));
-        }, pal.course.corridor);
-        for l in &dressing {
-            let cx = pal.course.center_x(l.0.z, pal.seed);
-            assert!((l.0.x - cx).abs() - l.1.x * 0.5 >= clear, "dressing on the race line at {:?}", l.0);
-        }
-    }
-}
-
-#[cfg(test)]
 mod spec44_tests {
     use super::*;
 
@@ -23897,7 +23626,7 @@ mod ironmine217_tests {
     #[test]
     fn ironmine_has_its_own_palette_landmarks_and_clear_race_line() {
         let f = palette_for("IronMine");
-        for w in ["Forges", "CementFactory", "MegaBando", "Fjordland"] {
+        for w in [minigames::arena::YARD, "SpecialBeef", "Fjordland"] {
             let o = palette_for(w);
             assert!(o.ground != f.ground && o.sky != f.sky, "IronMine shares a palette with {w}");
         }
@@ -23973,18 +23702,18 @@ mod amb105_tests {
 }
 
 #[cfg(test)]
-mod cement217_tests {
+mod yard217_tests {
     use super::*;
 
     #[test]
-    fn cement_has_its_own_palette_landmarks_and_clear_race_line() {
-        let f = palette_for("CementFactory");
-        for w in ["Forges", "IronMine", "MegaBando", "Fjordland"] {
+    fn the_yard_has_its_own_palette_landmarks_and_clear_race_line() {
+        let f = palette_for(minigames::arena::YARD);
+        for w in ["IronMine", "SpecialBeef", "Fjordland"] {
             let o = palette_for(w);
-            assert!(o.ground != f.ground && o.sky != f.sky, "CementFactory shares a palette with {w}");
+            assert!(o.ground != f.ground && o.sky != f.sky, "the yard shares a palette with {w}");
         }
-        let mut pal = palette_for("CementFactory");
-        pal.seed = course_seed("CementFactory", "x");
+        let mut pal = palette_for(minigames::arena::YARD);
+        pal.seed = course_seed(minigames::arena::YARD, "x");
         let terr = Terrain { h: vec![0.0; 161 * 161] };
         let lm = build_landmarks(&pal, &terr);
         assert!(lm.iter().filter(|l| l.1.y > 50.0 && l.1.x < 2.0).count() >= 4, "preheater tower legs");
@@ -24046,7 +23775,7 @@ mod furn41_tests {
 
     #[test]
     fn furniture_sits_outside_the_keep_clear_band() {
-        let pal = palette_for("CementFactory");
+        let pal = palette_for(minigames::arena::YARD);
         let terr = Terrain { h: vec![0.0; 161 * 161] };
         let gates = build_gates(pal.seed, &pal.course);
         let furns = build_furniture(&gates, &pal, &terr, &[]);
@@ -24059,37 +23788,6 @@ mod furn41_tests {
                 .fold(f32::INFINITY, f32::min);
             assert!(d > clear, "piece {i} inside the keep-clear band at {d}");
             assert_eq!(f.sign, i % 2 == 0, "signs and tyre stacks alternate");
-        }
-    }
-}
-
-#[cfg(test)]
-mod megabando217_tests {
-    use super::*;
-
-    #[test]
-    fn megabando_has_its_own_palette_landmarks_and_clear_race_line() {
-        let f = palette_for("MegaBando");
-        for w in ["Forges", "CementFactory", "IronMine", "Fjordland"] {
-            let o = palette_for(w);
-            assert!(o.ground != f.ground && o.sky != f.sky, "MegaBando shares a palette with {w}");
-        }
-        let mut pal = palette_for("MegaBando");
-        pal.seed = course_seed("MegaBando", "x");
-        let terr = Terrain { h: vec![0.0; 161 * 161] };
-        let lm = build_landmarks(&pal, &terr);
-        // the skeleton's columns and its floor slabs
-        assert!(lm.iter().filter(|l| l.1.x < 1.5 && l.1.y > 16.0).count() >= 12, "skeleton columns");
-        assert!(lm.iter().filter(|l| l.1.y < 1.5 && l.1.z > 28.0).count() >= 10, "floor slabs");
-        let clear = obstacle_profile(pal.kind).clear;
-        let mut dressing = Vec::new();
-        megabando_dressing(&mut dressing, &|o: &mut Vec<Landmark>, dx, z, lift, w, h, d, col| {
-            let x = pal.course.center_x(z, pal.seed) + dx;
-            o.push((Vec3::new(x, lift + h * 0.5, z), Vec3::new(w, h, d), col));
-        }, pal.course.corridor);
-        for l in &dressing {
-            let cx = pal.course.center_x(l.0.z, pal.seed);
-            assert!((l.0.x - cx).abs() - l.1.x * 0.5 >= clear, "dressing on the race line at {:?}", l.0);
         }
     }
 }
@@ -24744,12 +24442,12 @@ mod all_worlds_identity_tests {
 
     #[test]
     fn time_of_day_presets_adjust_sun_and_atmosphere() {
-        let noon = palette_for("CementFactory");
-        let mut sunset = palette_for("CementFactory");
+        let noon = palette_for(minigames::arena::YARD);
+        let mut sunset = palette_for(minigames::arena::YARD);
         apply_time_of_day(&mut sunset, 4);
         assert!(sunset.sun.y < noon.sun.y, "sunset sun should be lower than noon");
         assert!(sunset.sun_col[0] > sunset.sun_col[2], "sunset sun should be warm orange-red");
-        let mut night = palette_for("CementFactory");
+        let mut night = palette_for(minigames::arena::YARD);
         apply_time_of_day(&mut night, 5);
         assert!(night.sky[2] < 0.15, "night sky should be dark");
     }
@@ -25106,7 +24804,7 @@ mod realism_collision_rt_tests {
 
     #[test]
     fn expanded_real_map_bounds_cover_small_chunks_and_nearby_props() {
-        for world in ["Forges", "ChinaRace"] {
+        for world in ["IronMine", "ChinaRace"] {
             let rm = real_map_for(world).unwrap();
             let (ox, oz, sx, sz) = real_map_world_bounds(&rm);
             assert!(sx >= 2400.0 && sz >= 2400.0, "{world}: {sx}x{sz} too small");
@@ -25163,10 +24861,8 @@ mod landmark_sets217_tests {
     #[test]
     fn the_217_worlds_do_not_share_a_landmark_set() {
         let names = [
-            "Forges",
-            "CementFactory",
+            minigames::arena::YARD,
             "IronMine",
-            "MegaBando",
             "Fjordland",
         ];
         let terr = Terrain { h: vec![0.0; 161 * 161] };
