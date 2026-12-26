@@ -55,6 +55,7 @@ mod placement;
 mod places;
 mod pointer;
 mod pvp;
+mod saves;
 mod sentry;
 mod touch;
 #[cfg(not(target_arch = "wasm32"))]
@@ -2490,6 +2491,10 @@ fn pad_kind() -> u8 {
 /// another folder) used to silently lose the calibration and fall back to
 /// the fixed axis table, which inverts sticks whose wiring differs.
 fn data_paths(name: &str) -> Vec<std::path::PathBuf> {
+    #[cfg(test)]
+    if let Some(d) = saves::HERE.with_borrow(|d| d.clone()) {
+        return vec![d.join(name)];
+    }
     let mut v = vec![std::path::PathBuf::from(name)];
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
@@ -3628,11 +3633,7 @@ fn save_opts(o: &Opts) {
         return;
     }
     if let Ok(js) = serde_json::to_string(o) {
-        for p in data_paths("options.json") {
-            if std::fs::write(&p, &js).is_ok() {
-                return;
-            }
-        }
+        saves::write("options.json", js);
     }
 }
 
@@ -4265,11 +4266,9 @@ fn save_ghost(g: &Ghost) {
         return;
     }
     if let Ok(js) = serde_json::to_string(g) {
-        for p in data_paths(&ghost_name(&g.course)) {
-            if std::fs::write(&p, &js).is_ok() {
-                eprintln!("ghost: saved {} samples ({:.2} s) to {}", g.s.len(), g.time, p.display());
-                return;
-            }
+        if let Some(p) = saves::write(&ghost_name(&g.course), js) {
+            eprintln!("ghost: saved {} samples ({:.2} s) to {}", g.s.len(), g.time, p.display());
+            return;
         }
     }
     eprintln!("ghost: save FAILED - no writable location for {}", ghost_name(&g.course));
@@ -4463,10 +4462,8 @@ fn save_board(b: &Leaderboard) {
         return;
     }
     if let Ok(js) = serde_json::to_string_pretty(b) {
-        for p in data_paths("leaderboard.json") {
-            if std::fs::write(&p, &js).is_ok() {
-                return;
-            }
+        if saves::write("leaderboard.json", js).is_some() {
+            return;
         }
     }
     eprintln!("leaderboard: save FAILED - no writable location");
@@ -4649,11 +4646,9 @@ fn load_custom_shapes() -> Vec<u8> {
 
 fn save_custom_shapes(v: &[u8]) {
     if let Ok(js) = serde_json::to_string(v) {
-        for p in data_paths("custom_course.json") {
-            if std::fs::write(&p, &js).is_ok() {
-                eprintln!("editor: saved {} gates to {}", v.len(), p.display());
-                return;
-            }
+        if let Some(p) = saves::write("custom_course.json", js) {
+            eprintln!("editor: saved {} gates to {}", v.len(), p.display());
+            return;
         }
     }
     eprintln!("editor: save FAILED for custom_course.json");
@@ -14078,13 +14073,7 @@ async fn main() {
                 limit_thr: cal_limit_thr,
             };
             if let Ok(js) = serde_json::to_string_pretty(&cal) {
-                let mut wrote = None;
-                for p in cal_paths() {
-                    if std::fs::write(&p, &js).is_ok() {
-                        wrote = Some(p);
-                        break;
-                    }
-                }
+                let wrote = saves::write("controller.json", &js);
                 #[cfg(target_arch = "wasm32")]
                 platform::cal_saved(&js);
                 match wrote {
