@@ -1007,6 +1007,28 @@ mod tests {
         assert!(b.got().iter().any(|m| matches!(m, S2C::Standings { .. })), "no standings");
     }
 
+    /// Two gates in one go after the line stood still: the first counts from
+    /// its arrival, so the last one seems to come before it.
+    #[test]
+    fn a_finish_after_a_stall_counts_when_it_is_told_again() {
+        let mut s = Sim::new(0);
+        let a = s.join(1);
+        s.pose(&a, [0.0; 3], 0);
+        s.run(8000);
+        s.gate(&a, 1, 3);
+        s.run(4000);
+        let t = |ago| s.now.wrapping_sub(ago);
+        let m = |n, t| C2S::Gate { round: 1, n, total: 3, t, penalty: 0 };
+        let (two, three) = (m(2, t(2500)), m(3, t(500)));
+        s.send(&a, two);
+        s.send(&a, three.clone());
+        assert_eq!(s.order(), [(a.id, 2, 0)]);
+        s.run(1000);
+        s.send(&a, three);
+        assert_eq!(s.order(), [(a.id, 3, 1)]);
+    }
+
+    #[test]
     fn a_liar_about_the_course_neither_wins_nor_blocks() {
         let mut s = Sim::new(0);
         let (a, b, c) = (s.join(1), s.join(2), s.join(3));
