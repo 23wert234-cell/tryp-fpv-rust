@@ -1639,6 +1639,9 @@ pub fn draw(cam: Vec3, reach: f32, l: &places::Light, lit: &crate::light::Lit, s
                 for (n, v) in lights {
                     m.set_uniform(n, v);
                 }
+            } else {
+                // (what was drawn last leaves its uniforms behind: the sun of one tree)
+                m.set_uniform("Wood", Vec4::ZERO);
             }
             if set == 1 {
                 lit.apply(m);
