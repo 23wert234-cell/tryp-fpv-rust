@@ -680,6 +680,8 @@ impl World {
         if r.players.is_empty() && seat.is_none() {
             // an empty room starts over
             (r.phase, r.at, r.since) = (P_WAIT, now, now);
+            // (after weeks its clock would seem to be in the future)
+            r.standings_at = now.wrapping_sub(1000);
             r.target_dead = [None; TARGETS as usize];
             if r.mode == MINI {
                 r.mini_open(now);
@@ -986,6 +988,23 @@ mod tests {
         s.pose(&b, [0.0; 3], 0);
         s.run(100);
         assert_eq!((s.room().phase, s.room().round), (P_COUNTDOWN, 2));
+    }
+
+    #[test]
+    fn standings_come_after_weeks_without_anybody() {
+        let mut s = Sim::new(2);
+        let a = s.join(1);
+        s.pose(&a, [0.0; 3], 0);
+        s.run(1000);
+        let now = s.now;
+        s.w.leave(2, a.id, &a.out, now);
+        // 30 days
+        s.now = s.now.wrapping_add(30 * 86_400_000);
+        let b = s.join(2);
+        b.got();
+        s.pose(&b, [0.0; 3], 0);
+        s.run(1000);
+        assert!(b.got().iter().any(|m| matches!(m, S2C::Standings { .. })), "no standings");
     }
 
     fn a_liar_about_the_course_neither_wins_nor_blocks() {
