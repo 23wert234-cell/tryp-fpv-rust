@@ -332,14 +332,53 @@
   "challenge_targets": {}
  },
  {
-  "world": "CementFactory",
+  "world": "DryKiln",
   "races": [
-   "BandoFabrica",
-   "CementFactory"
+   "ClinkerExpress",
+   "LimestoneLoop",
+   "HighFeed",
+   "DustDevil"
   ],
-  "challenges": [],
-  "spots": [],
-  "challenge_targets": {}
+  "challenges": [
+   "WorkshopDash",
+   "UnderTheSilos",
+   "KilnShadow",
+   "StoneStore",
+   "BenchBowl",
+   "StackSpiral",
+   "CycloneFloor",
+   "GapAtTheTower",
+   "CoolerThread",
+   "DayShift",
+   "BeltLine",
+   "NightWatchman"
+  ],
+  "spots": [
+   "Spots_DK_StoneStore",
+   "Spots_DK_GrindingHall",
+   "Spots_DK_CementSilos",
+   "Spots_DK_PreheaterTower",
+   "Spots_DK_KilnPiers",
+   "Spots_DK_CoolerHouse",
+   "Spots_DK_Quarry",
+   "Spots_DK_Crusher",
+   "Spots_DK_Stack",
+   "Spots_DK_Workshop"
+  ],
+  "challenge_targets": {
+   "WorkshopDash": 38.5,
+   "UnderTheSilos": 50,
+   "KilnShadow": 34,
+   "StoneStore": 40.5,
+   "BenchBowl": 63.5,
+   "StackSpiral": 89,
+   "CycloneFloor": 60.5,
+   "GapAtTheTower": 55,
+   "CoolerThread": 76.5,
+   "DayShift": 38,
+   "BeltLine": 56.5,
+   "NightWatchman": 66.5
+  }
  },
  {
   "world": "PalosVerdes",
@@ -487,13 +526,6 @@
    "SantaMonica_PalmStreets",
    "SantaMonica_BigLoop"
   ],
-  "challenges": [],
-  "spots": [],
-  "challenge_targets": {}
- },
- {
-  "world": "DryKiln",
-  "races": [],
   "challenges": [],
   "spots": [],
   "challenge_targets": {}

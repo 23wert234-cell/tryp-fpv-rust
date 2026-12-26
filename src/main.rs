@@ -24321,8 +24321,8 @@ mod all_worlds_identity_tests {
 
     #[test]
     fn gate_polylines_load_from_data_files() {
-        let sc = load_gates_from_file("CementFactory", &worlds().iter().find(|w| w.world == "CementFactory").unwrap().races[0]);
-        assert!(sc.as_ref().is_some_and(|g| !g.is_empty()), "CementFactory gates");
+        let sc = load_gates_from_file("IronMine", &worlds().iter().find(|w| w.world == "IronMine").unwrap().races[0]);
+        assert!(sc.as_ref().is_some_and(|g| !g.is_empty()), "IronMine gates");
         assert!(load_gates_from_file("NoSuchWorld", "NoSuchCourse").is_none());
     }
 
@@ -24400,7 +24400,7 @@ mod all_worlds_identity_tests {
             }
         }
         // (one less with every map that is made anew)
-        assert_eq!(real_count, 6);
+        assert_eq!(real_count, 5);
         assert!(real_ue5_gate_courses >= 5);
     }
 

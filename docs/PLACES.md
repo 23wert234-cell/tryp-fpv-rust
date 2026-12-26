@@ -316,6 +316,39 @@ in no zone closed to drones.
 - It took the place of an older map under the same name and number. Records and
   ghosts of the two are kept apart.
 
+## CementFactory
+
+![CementFactory](worlds/cement.jpg)
+
+1 x 1 km of a dry valley between golden hills, with a cement works in use and its
+quarry. Only the ground is real: a valley in the inner Coast Ranges of California;
+the game does not say which it is, and no works ever stood there. No drone ban
+and no special airspace lie over it, but part of the country around is public
+land with rules of its own.
+
+- From data (USGS, public domain): relief (3DEP, 1 m), colour of the ground and
+  where the oaks stand (NAIP, 0.6 m); `tools/look_fetch_us.py`, `tools/look_land.py`.
+  Copernicus GLO-30 further off.
+- Made up: the whole works along one dry line, as such plants are laid out: crusher
+  below the quarry, belt into the stone store, raw mill, silo for meal, preheater
+  tower with four cyclones one above the other, a rotary kiln of 62 m on three
+  piers, cooler, clinker silo, grinding hall, four cement silos lorries drive
+  below, bag filter and stack (`src/look/cement.rs`, `src/places/kiln.rs`). It
+  is no copy of one works, and there are no names on it.
+- What use did: pale dust on all that lies open, tracks and oil on the slabs,
+  streaks on the silos, rust on the kiln, dry weeds along walls, heaps, pallets
+  of sacks, drums and barriers.
+- Simplified: nothing turns or moves; wires of the power line are not solid.
+- Courses: 16, through the grinding hall and below the silos (Clinker Express, Dust
+  Devil, Workshop Dash, Under The Silos), lengthwise through the store (Limestone
+  Loop, Stone Store), into the quarry (Bench Bowl), between two floors of the
+  tower (High Feed, Cyclone Floor), below it (Gap At The Tower), below the cooler
+  (Cooler Thread), around the stack (Stack Spiral), along kiln and belts (Kiln
+  Shadow, Belt Line, Day Shift, Night Watchman). The demo pilot flies them all in
+  the test `new_maps_can_be_flown`.
+- It took the place of an older map under the same name and number. Records and
+  ghosts of the two are kept apart.
+
 ## OderTwins: Vogelsang power station, Germany
 
 ![OderTwins](worlds/odertwins.jpg)
@@ -581,9 +614,9 @@ used; the names of the places come from public news of the game they were in.
 | BD TOPO, IGN | houses and waters of Paris; houses, streets, bridges and rails of San Carlo | Licence Ouverte / Etalab 2.0 | IGN – BD TOPO |
 | BD ORTHO, IGN | colour of the ground of San Carlo and Forges | Licence Ouverte / Etalab 2.0 | IGN – BD ORTHO |
 | DGM1, bDOM, laser points, LoD2 and DOP20, Landesvermessung und Geobasisinformation Brandenburg | relief, buildings, trees and ground cover of Rüdersdorf and OderTwins | [Data licence Germany – attribution – version 2.0](https://www.govdata.de/dl-de/by-2-0) | © GeoBasis-DE / LGB, dl-de/by-2-0, data changed |
-| Copernicus GLO-30 | country around the maps (but not Paris, Santa Monica and Palos Verdes Cliffs), relief of Petra, mountains of Quarry Valley, Alpine Ride, Stadium, San Carlo, Desert Lost Temple, Winter Mood and Forges | [Copernicus DEM licence](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) | see below |
-| 3D Elevation Program (ground and laser scan), U.S. Geological Survey | relief, heights, trees, poles and the corner shop of Bosco Tech; relief, buildings and trees of Santa Monica and Palos Verdes Cliffs; relief of Desert Lost Temple | public domain | Data courtesy of the U.S. Geological Survey |
-| NAIP aerial photo, U.S. Geological Survey / USDA | only looked at: ground cover, lines and colours of Bosco Tech; measured: ground cover, streets and colours of Santa Monica and Palos Verdes Cliffs; colour of the ground of Desert Lost Temple | public domain | Data courtesy of the U.S. Geological Survey; USDA |
+| Copernicus GLO-30 | country around the maps (but not Paris, Santa Monica and Palos Verdes Cliffs), relief of Petra, mountains of Quarry Valley, Alpine Ride, Stadium, San Carlo, Desert Lost Temple, Winter Mood, Forges and CementFactory | [Copernicus DEM licence](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) | see below |
+| 3D Elevation Program (ground and laser scan), U.S. Geological Survey | relief, heights, trees, poles and the corner shop of Bosco Tech; relief, buildings and trees of Santa Monica and Palos Verdes Cliffs; relief of Desert Lost Temple and CementFactory | public domain | Data courtesy of the U.S. Geological Survey |
+| NAIP aerial photo, U.S. Geological Survey / USDA | only looked at: ground cover, lines and colours of Bosco Tech; measured: ground cover, streets and colours of Santa Monica and Palos Verdes Cliffs; colour of the ground of Desert Lost Temple and CementFactory, oaks of CementFactory | public domain | Data courtesy of the U.S. Geological Survey; USDA |
 | TIGER/Line, U.S. Census Bureau | course of the streets of Santa Monica and Palos Verdes Cliffs | public domain | U.S. Census Bureau, TIGER/Line |
 | OpenStreetMap | roads, rails, houses, water, woods, paths, sites | [ODbL 1.0](https://www.openstreetmap.org/copyright) | © OpenStreetMap contributors |
 

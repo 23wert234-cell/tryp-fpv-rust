@@ -7,7 +7,7 @@
     ("OldForge", include_bytes!("OldForge.bin")),
     ("ValleyStadium", include_bytes!("ValleyStadium.bin")),
     ("Alizol", include_bytes!("Alizol.bin")),
-    ("CementFactory", include_bytes!("CementFactory.bin")),
+    ("DryKiln", include_bytes!("DryKiln.bin")),
     ("PalosVerdes", include_bytes!("PalosVerdes.bin")),
     ("MegaBando", include_bytes!("MegaBando.bin")),
     ("ParisSeine", include_bytes!("ParisSeine.bin")),

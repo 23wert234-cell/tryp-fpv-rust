@@ -5,5 +5,15 @@
   "challenges": [],
   "spots": [],
   "challenge_targets": {}
+ },
+ {
+  "world": "CementFactory",
+  "races": [
+   "BandoFabrica",
+   "CementFactory"
+  ],
+  "challenges": [],
+  "spots": [],
+  "challenge_targets": {}
  }
 ]
