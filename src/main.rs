@@ -15741,6 +15741,7 @@ async fn main() {
                 usize::MAX
             };
             tab_hover = hov_tab;
+            let mut to_train = false;
             if act != usize::MAX && clicked && bind_sel.is_none() {
                 // issue #117: vary the confirm click among the original
                 // and the two synth variants
@@ -15798,7 +15799,7 @@ async fn main() {
                                 // plain freestyle run
                                 mp_client = None;
                                 sel_world = 0;
-                                training = true;
+                                to_train = true;
                                 race_mode = 1;
                                 start_race = true;
                             }
@@ -16041,6 +16042,8 @@ async fn main() {
                     }
                     own_map = Some((sel_world, act));
                     start_race = true;
+                if start_race {
+                    training = to_train;
                 }
             }
         }
