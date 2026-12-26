@@ -3611,9 +3611,10 @@ fn load_opts() -> Option<Opts> {
     // issue #123: an older schema must not silently lose the whole
     // file - fill the missing keys, say which, and write it back on
     // the current schema
-    let o = saves::settings("options.json", &opts_defaults(), |v| {
+    let mut o = saves::settings("options.json", &opts_defaults(), |v| {
         *migrated.borrow_mut() = migrate_opts(v).map_or(Vec::new(), |m| m.1);
     })?;
+    settle_fire(&mut o.keys, &mut o.pad_binds);
     let migrated = migrated.into_inner();
     if !migrated.is_empty() {
         eprintln!(

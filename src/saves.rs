@@ -169,6 +169,20 @@ mod tests {
     }
 
     /// Options from before there was a trigger: a key the player uses for
+    /// something else does not fire as well.
+    #[test]
+    fn an_old_key_keeps_its_meaning_when_the_options_are_read() {
+        let dir = test_dir("old_keys");
+        let mut v = serde_json::to_value(opts_defaults()).unwrap();
+        v["keys"]["arm"] = v["keys"]["fire"].clone();
+        v["keys"].as_object_mut().unwrap().remove("fire");
+        std::fs::write(dir.join("options.json"), v.to_string()).unwrap();
+        let o = load_opts().unwrap();
+        assert_ne!(o.keys.arm, o.keys.fire);
+        assert_eq!(o.keys.arm, opts_defaults().keys.fire);
+    }
+
+    /// What cannot be read at all is put aside before it is written over.
     #[test]
     fn a_damaged_file_is_kept_aside() {
         let dir = test_dir("aside");
