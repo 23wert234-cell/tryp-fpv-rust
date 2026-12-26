@@ -14002,6 +14002,7 @@ async fn main() {
         .unwrap_or(1usize); // SOLO as the landing tab
     let mut menu_sel = 0usize;
     let mut menu_hover = -1isize;
+    let mut tab_hover = -1isize;
     // race mode: 0 = race, 1 = freestyle (free flight, trick score, no
     // gates/timer), 2 = ranked (ghost duel)
     let mut race_mode: u8 = std::env::var("TRYP_MODE")
@@ -15629,7 +15630,7 @@ async fn main() {
                     if let Some(row) = loadout::turn(&mut mp_profile, menu_sub, menu_sel, -1, garage) {
                         cycle_opt(10, row, -1);
                     }
-                } else if menu_sub != 5 {
+                } else if menu_sub == 0 {
                     menu_tab = (menu_tab + MENU_TABS.len() - 1) % MENU_TABS.len();
                     menu_sel = 0;
                 }
@@ -15648,15 +15649,13 @@ async fn main() {
                     if let Some(row) = loadout::turn(&mut mp_profile, menu_sub, menu_sel, 1, garage) {
                         cycle_opt(10, row, 1);
                     }
-                } else if menu_sub != 5 {
+                } else if menu_sub == 0 {
                     menu_tab = (menu_tab + 1) % MENU_TABS.len();
                     menu_sel = 0;
                 }
             }
-            if bind_sel.is_none() && pad_bind_sel.is_none() && menu_sub != 14 && is_key_pressed(KeyCode::Tab) {
-                if menu_sub == minigames::MENU {
-                    menu_sub = 0;
-                }
+            if keys && is_key_pressed(KeyCode::Tab) {
+                menu_sub = 0;
                 menu_tab = (menu_tab + 1) % MENU_TABS.len();
                 menu_sel = 0;
             }
@@ -15732,17 +15731,16 @@ async fn main() {
                 menu_sel
             } else if hov >= 0 {
                 hov as usize
-            } else if hov_tab >= 0 {
-                // (the page of the mini games means another thing in each tab)
-                if menu_sub == minigames::MENU && menu_tab != hov_tab as usize {
-                    menu_sub = 0;
-                }
-                menu_tab = hov_tab as usize;
-                menu_sel = 0;
+            } else if hov_tab >= 0 && keys && (tab_hover != hov_tab && menu_sub == 0 || clicked) {
+                // the tabs change when the pointer comes onto one. A page is
+                // only left by a click, and a pointer that rests there leaves
+                // the rows to the keys
+                (menu_tab, menu_sub, menu_sel) = (hov_tab as usize, 0, 0);
                 usize::MAX
             } else {
                 usize::MAX
             };
+            tab_hover = hov_tab;
             if act != usize::MAX && clicked && bind_sel.is_none() {
                 // issue #117: vary the confirm click among the original
                 // and the two synth variants
@@ -15764,8 +15762,10 @@ async fn main() {
                     );
                 }
                 if menu_sub == 0 {
-                    let row = MENU_TAB_ITEMS[menu_tab].iter().filter(|s| shown_row(s)).nth(act).unwrap().to_string();
-                    if row == "QUIT" {
+                    // (none if the tab changed in this very frame)
+                    let row = MENU_TAB_ITEMS[menu_tab].iter().filter(|s| shown_row(s)).nth(act).map_or(String::new(), |s| s.to_string());
+                    if row.is_empty() {
+                    } else if row == "QUIT" {
                         recorder.close();
                         updates.quit();
                         std::process::exit(0);
